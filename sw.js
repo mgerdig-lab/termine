@@ -3,13 +3,15 @@
  * Adresse der Seite; er wird hier abgeschnitten und nie an GitHub geschickt.
  * Neue Dateien erscheinen beim zweiten Öffnen.
  */
-const LAGER = 'termin-app-1';
-const DATEIEN = ['index.html', 'gestaltung.css', 'aufbau.css', 'app.js', 'manifest.webmanifest', 'symbole/symbol-192.png',
-  'schrift/barlow-latin-400-normal.woff2', 'schrift/barlow-latin-600-normal.woff2', 'schrift/barlow-semi-condensed-latin-600-normal.woff2'];
+const LAGER = 'termin-app-2';
+const NOETIG = ['index.html', 'gestaltung.css', 'aufbau.css', 'app.js'];
+// Fehlt hiervon etwas, läuft die App trotzdem
+const ZUSATZ = ['manifest.webmanifest', 'symbol-192.png', 'barlow-latin-400-normal.woff2', 'barlow-latin-600-normal.woff2', 'barlow-semi-condensed-latin-600-normal.woff2'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(LAGER).then((l) => l.addAll(DATEIEN.map((d) => new Request(d, { cache: 'reload' })))));
+  const neu = (d) => new Request(d, { cache: 'reload' });
+  e.waitUntil(caches.open(LAGER).then((l) => Promise.all([l.addAll(NOETIG.map(neu)), ...ZUSATZ.map((d) => l.add(neu(d)).catch(() => {}))])));
 });
 
 self.addEventListener('activate', (e) => {

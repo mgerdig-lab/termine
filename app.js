@@ -1,5 +1,5 @@
 /*
- * Termin-Eingang, Web-App, Fassung 1 (28.12.2026)
+ * Termin-Eingang, Web-App, Fassung 2 (28.12.2026)
  *
  * Diese Dateien sind öffentlich lesbar und enthalten deshalb nichts Persönliches.
  * Lesen und Schreiben im Kalender erledigt das eigene Google-Skript. Es wird
@@ -20,7 +20,7 @@
   }
 
   /* ---------- Brücke zum Skript ---------- */
-  let skript = adresseLesen(gemerkt()), rahmen = null, partner = null, partnerOrt = '', warten = [], nr = 0, uhr = 0;
+  let skript = adresseLesen(gemerkt()), rahmen = null, partner = null, partnerOrt = '', warten = [], nr = 0, uhr = 0, frueh = 0;
   const offen = new Map();
 
   function verbinde() {
@@ -31,12 +31,22 @@
     rahmen.id = 'bruecke'; rahmen.title = 'Verbindung zum Kalender'; rahmen.tabIndex = -1;
     rahmen.setAttribute('aria-hidden', 'true');
     rahmen.src = skript + '?bruecke=1';
+    // Zeigt Google das Skript hier nicht an, bleibt der Rahmen ohne inneren Rahmen. Dann nicht bis zum Ende warten
+    rahmen.addEventListener('load', () => { clearTimeout(frueh); frueh = setTimeout(() => { if (rahmen && !partner && !innen()) aufgeben(); }, 6000); });
     document.body.appendChild(rahmen);
-    uhr = setTimeout(() => {
-      const w = warten; warten = [];
-      w.forEach((x) => x.nein(new Error('KEINE_VERBINDUNG')));
-      rahmen.remove(); rahmen = null; // der nächste Versuch baut sie neu auf
-    }, 20000);
+    uhr = setTimeout(aufgeben, 20000);
+  }
+
+  /** Zahl der Rahmen im Skriptfenster. Mehr lässt der Browser von außen nicht erkennen. */
+  function innen() { try { return rahmen.contentWindow.length; } catch (e) { return 0; } }
+
+  function aufgeben() {
+    clearTimeout(uhr); clearTimeout(frueh);
+    if (!rahmen || partner) return;
+    const grund = innen() ? 'FALSCHE_ADRESSE' : 'KEINE_VERBINDUNG', w = warten;
+    warten = [];
+    rahmen.remove(); rahmen = null; // der nächste Versuch baut sie neu auf
+    w.forEach((x) => x.nein(new Error(grund)));
   }
 
   function ausRahmen(fenster) {
@@ -53,7 +63,7 @@
     if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !ausRahmen(e.source)) return;
     const d = e.data || {};
     if (d.bruecke === 'bereit') {
-      clearTimeout(uhr);
+      clearTimeout(uhr); clearTimeout(frueh);
       partner = e.source; partnerOrt = e.origin;
       const w = warten; warten = [];
       w.forEach((x) => x.los());
@@ -75,6 +85,7 @@
       if (partner) { los(); return; }
       warten.push({ los, nein });
       if (!rahmen) verbinde();
+      else { clearTimeout(uhr); uhr = setTimeout(aufgeben, 20000); }
     });
   }
 
@@ -103,14 +114,20 @@
   function zeigeFehler(art) {
     if (art === 'NICHT_EINGERICHTET') { melde('Zuerst mit deinem Kalender verbinden.', true); einstellungen(true); return; }
     if (art === 'KEINE_ANTWORT') { melde('Google hat nicht geantwortet. Sieh im Kalender nach, bevor du es noch einmal versuchst.', true); return; }
-    if (art !== 'KEINE_VERBINDUNG') { melde('Fehler: ' + art, true); return; }
-    melde('Keine Verbindung zum Skript.', true);
+    if (art !== 'KEINE_VERBINDUNG' && art !== 'FALSCHE_ADRESSE') { melde('Fehler: ' + art, true); return; }
+    const hier = location.origin + location.pathname.replace(/[^\/]*$/, '');
+    melde(art === 'FALSCHE_ADRESSE' ? 'Das Skript lädt, kennt diese App aber nicht.' : 'Google zeigt das Skript hier nicht an.', true);
     const alt = $('notweg'); if (alt) alt.remove();
     const d = el('div'); d.id = 'notweg';
-    d.appendChild(el('p', navigator.onLine === false ? 'Du bist offline. Dein Text bleibt stehen.' :
-      'Meist bist du in diesem Browser nicht bei Google angemeldet, oder mehrere Konten sind angemeldet. Öffne das Skript direkt, dein Text kommt mit.', 'klein'));
+    if (navigator.onLine === false) d.appendChild(el('p', 'Du bist offline. Dein Text bleibt stehen.', 'klein'));
+    else if (art === 'FALSCHE_ADRESSE') d.appendChild(el('p', 'In Code.gs muss hinter APP genau stehen: ' + hier, 'klein'));
+    else {
+      d.appendChild(el('p', 'Öffne das Skript direkt und sieh nach, ob dein Text schon im Feld steht.', 'klein'));
+      d.appendChild(el('p', 'Text fehlt: Es läuft noch die alte Fassung des Skripts. Unter „Bereitstellungen verwalten“ eine neue Version bereitstellen.', 'klein'));
+      d.appendChild(el('p', 'Text steht da: Google verweigert die Einbindung, meist wegen mehrerer angemeldeter Konten.', 'klein'));
+    }
     const a = el('a', 'Direkt bei Google öffnen', 'knopf');
-    a.href = skript + '#text=' + encodeURIComponent($('text').value); a.target = '_blank'; a.rel = 'noopener';
+    a.href = skript + '#text=' + encodeURIComponent($('text').value.trim() || 'Klavier Mittwoch 17:30'); a.target = '_blank'; a.rel = 'noopener';
     d.appendChild(a);
     ergebnis.prepend(d);
   }
@@ -246,9 +263,11 @@
     if (!eingabe) { skript = ''; merke(''); partner = null; if (rahmen) { rahmen.remove(); rahmen = null; } clearTimeout(uhr); melde('Verbindung entfernt.'); return; }
     if (!neu) { melde('Das ist nicht die Adresse des Skripts. Sie endet auf /exec.', true); return; }
     skript = neu; partner = null; if (rahmen) { rahmen.remove(); rahmen = null; }
+    merke(skript); // auch ohne Verbindung behalten, sonst fehlt sie dem direkten Weg
+    ergebnis.textContent = '';
     arbeite('Verbindung wird geprüft …', async () => {
       await rufe('hallo');
-      merke(skript); einstellungen(false); melde('Verbunden.');
+      einstellungen(false); melde('Verbunden.');
     });
   });
 

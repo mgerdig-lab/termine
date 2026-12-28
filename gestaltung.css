@@ -1,13 +1,13 @@
 /*
  * GESTALTUNG: die einzige Stelle für Farben und Schrift.
  * Wer hier etwas ändert, ändert die ganze App und die Notansicht im Skript.
- * Ausnahme: Das App-Symbol sind fertige Bilder im Ordner „symbole“,
+ * Ausnahme: Das App-Symbol sind fertige Bilder (symbol-….png),
  * und die Startfarbe steht in „manifest.webmanifest“.
  */
 
-@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("schrift/barlow-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("schrift/barlow-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Barlow Tafel"; font-weight: 600; font-display: swap; src: url("schrift/barlow-semi-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Tafel"; font-weight: 600; font-display: swap; src: url("barlow-semi-condensed-latin-600-normal.woff2") format("woff2"); }
 
 :root {
   color-scheme: light dark;
