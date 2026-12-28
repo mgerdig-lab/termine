@@ -1,0 +1,31 @@
+/*
+ * Hält die leere App-Hülle auf dem Gerät vor. Geteilter Text steht in der
+ * Adresse der Seite; er wird hier abgeschnitten und nie an GitHub geschickt.
+ * Neue Dateien erscheinen beim zweiten Öffnen.
+ */
+const LAGER = 'termin-app-1';
+const DATEIEN = ['index.html', 'gestaltung.css', 'aufbau.css', 'app.js', 'manifest.webmanifest', 'symbole/symbol-192.png',
+  'schrift/barlow-latin-400-normal.woff2', 'schrift/barlow-latin-600-normal.woff2', 'schrift/barlow-semi-condensed-latin-600-normal.woff2'];
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(LAGER).then((l) => l.addAll(DATEIEN.map((d) => new Request(d, { cache: 'reload' })))));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((alle) => Promise.all(alle.filter((n) => n.startsWith('termin-app-') && n !== LAGER).map((n) => caches.delete(n))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
+  const ziel = e.request.mode === 'navigate' ? new URL('index.html', self.registration.scope).href : url.origin + url.pathname;
+  const frisch = fetch(ziel, { cache: 'no-cache' }).then(async (antwort) => {
+    if (antwort.ok) await (await caches.open(LAGER)).put(ziel, antwort.clone());
+    return antwort;
+  });
+  e.waitUntil(frisch.catch(() => {}));
+  e.respondWith(caches.match(ziel).then((da) => da || frisch));
+});

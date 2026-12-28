@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com https://accounts.google.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="">
+<title>Termine</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="symbole/symbol-192.png">
+<link rel="stylesheet" href="gestaltung.css">
+<link rel="stylesheet" href="aufbau.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Termin-Eingang</h1>
+    <button id="zahnrad" type="button" aria-label="Verbindung einstellen" aria-expanded="false" aria-controls="verbindung">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+    </button>
+  </header>
+
+  <section id="verbindung" hidden>
+    <h2>Mit deinem Kalender verbinden</h2>
+    <p>Füge die Adresse deines Skripts ein. Sie beginnt mit script.google.com und endet auf /exec. Sie bleibt nur auf diesem Gerät.</p>
+    <label for="adresse">Adresse des Skripts</label>
+    <input id="adresse" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="stapel"><button id="verbinden" class="blau" type="button">Verbinden</button></div>
+  </section>
+
+  <label for="text">Satz, Nachricht oder Text einer Kursseite</label>
+  <textarea id="text" placeholder="Klavier Mittwoch 17:30"></textarea>
+  <div class="paar">
+    <button id="einfuegen" type="button">Einfügen</button>
+    <button id="erkennen" class="blau" type="button">Erkennen</button>
+  </div>
+  <div id="meldung" role="status"></div>
+  <div id="ergebnis"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

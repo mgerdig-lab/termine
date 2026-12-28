@@ -1,0 +1,54 @@
+/*
+ * GESTALTUNG: die einzige Stelle für Farben und Schrift.
+ * Wer hier etwas ändert, ändert die ganze App und die Notansicht im Skript.
+ * Ausnahme: Das App-Symbol sind fertige Bilder im Ordner „symbole“,
+ * und die Startfarbe steht in „manifest.webmanifest“.
+ */
+
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("schrift/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("schrift/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Tafel"; font-weight: 600; font-display: swap; src: url("schrift/barlow-semi-condensed-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light dark;
+
+  /* Schrift */
+  --schrift: "Barlow", system-ui, "Segoe UI", sans-serif;
+  --schrift-tafel: "Barlow Tafel", "Barlow", system-ui, sans-serif;
+  --groesse: 18px;
+
+  /* Flächen und Text */
+  --grund: #e6ebf2;
+  --flaeche: #ffffff;
+  --tinte: #16233b;
+  --leise: #4f5c74;
+  --linie: #bcc7d6;
+
+  /* Tafel: der Tag, wie er im Kalender steht */
+  --tafel: #17306b;
+  --tafel-tinte: #f4f7fc;
+  --tafel-leise: #b3c2e4;
+
+  /* Gelb heißt immer: Das kommt in den Kalender */
+  --signal: #ffd23f;
+  --signal-tinte: #1a1f2e;
+
+  /* Hinweise */
+  --warnung: #8a4a00;
+  --gefahr: #ab231c;
+
+  --rundung: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --grund: #0f1726;
+    --flaeche: #1a2438;
+    --tinte: #e8edf7;
+    --leise: #a3b0c8;
+    --linie: #3a4967;
+    --tafel: #1f3c85;
+    --warnung: #ffc673;
+    --gefahr: #ff9a92;
+  }
+}
