@@ -1,146 +1,17 @@
-/*
- * Termin-Eingang, Web-App, Fassung 2 (28.12.2026)
- *
- * Diese Dateien sind öffentlich lesbar und enthalten deshalb nichts Persönliches.
- * Lesen und Schreiben im Kalender erledigt das eigene Google-Skript. Es wird
- * unsichtbar eingebunden und antwortet nur, wenn du bei Google angemeldet bist.
- */
+/* Ansicht „Termine“ und Start der App. Gemeinsames steht in verbindung.js */
 (function () {
   'use strict';
-  const $ = (id) => document.getElementById(id);
-  const PLATZ = 'termin-app-skript';
+  const { $, el, knopf, termine } = App;
+  const ORT = { meldung: 'meldung', ausgabe: 'ergebnis' };
   const ergebnis = $('ergebnis');
-
-  /* ---------- Gerätespeicher ---------- */
-  function gemerkt() { try { return localStorage.getItem(PLATZ) || ''; } catch (e) { return ''; } }
-  function merke(wert) { try { if (wert) localStorage.setItem(PLATZ, wert); else localStorage.removeItem(PLATZ); return true; } catch (e) { return false; } }
-  function adresseLesen(s) {
-    const m = /^\s*(?:https:\/\/)?script\.google\.com\/macros\/(?:u\/\d+\/)?s\/([\w-]{20,})\/exec(?:[?#]\S*)?\s*$/.exec(s);
-    return m ? 'https://script.google.com/macros/s/' + m[1] + '/exec' : '';
-  }
-
-  /* ---------- Brücke zum Skript ---------- */
-  let skript = adresseLesen(gemerkt()), rahmen = null, partner = null, partnerOrt = '', warten = [], nr = 0, uhr = 0, frueh = 0;
-  const offen = new Map();
-
-  function verbinde() {
-    clearTimeout(uhr);
-    if (rahmen) rahmen.remove();
-    partner = null;
-    rahmen = document.createElement('iframe');
-    rahmen.id = 'bruecke'; rahmen.title = 'Verbindung zum Kalender'; rahmen.tabIndex = -1;
-    rahmen.setAttribute('aria-hidden', 'true');
-    rahmen.src = skript + '?bruecke=1';
-    // Zeigt Google das Skript hier nicht an, bleibt der Rahmen ohne inneren Rahmen. Dann nicht bis zum Ende warten
-    rahmen.addEventListener('load', () => { clearTimeout(frueh); frueh = setTimeout(() => { if (rahmen && !partner && !innen()) aufgeben(); }, 6000); });
-    document.body.appendChild(rahmen);
-    uhr = setTimeout(aufgeben, 20000);
-  }
-
-  /** Zahl der Rahmen im Skriptfenster. Mehr lässt der Browser von außen nicht erkennen. */
-  function innen() { try { return rahmen.contentWindow.length; } catch (e) { return 0; } }
-
-  function aufgeben() {
-    clearTimeout(uhr); clearTimeout(frueh);
-    if (!rahmen || partner) return;
-    const grund = innen() ? 'FALSCHE_ADRESSE' : 'KEINE_VERBINDUNG', w = warten;
-    warten = [];
-    rahmen.remove(); rahmen = null; // der nächste Versuch baut sie neu auf
-    w.forEach((x) => x.nein(new Error(grund)));
-  }
-
-  function ausRahmen(fenster) {
-    try {
-      for (let f = fenster, i = 0; f && i < 6; f = f.parent, i++) {
-        if (rahmen && f === rahmen.contentWindow) return true;
-        if (f === f.parent) break;
-      }
-    } catch (e) { /* fremdes Fenster */ }
-    return false;
-  }
-
-  window.addEventListener('message', (e) => {
-    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !ausRahmen(e.source)) return;
-    const d = e.data || {};
-    if (d.bruecke === 'bereit') {
-      clearTimeout(uhr); clearTimeout(frueh);
-      partner = e.source; partnerOrt = e.origin;
-      const w = warten; warten = [];
-      w.forEach((x) => x.los());
-    } else if (d.bruecke === 'antwort' && offen.has(d.nr)) {
-      const o = offen.get(d.nr);
-      offen.delete(d.nr); clearTimeout(o.uhr);
-      if (d.ok) o.ja(d.wert); else o.nein(new Error(d.fehler || 'Unbekannter Fehler'));
-    }
-  });
-
-  function rufe(name, ...args) {
-    return new Promise((ja, nein) => {
-      if (!skript) { nein(new Error('NICHT_EINGERICHTET')); return; }
-      const los = () => {
-        const n = ++nr;
-        offen.set(n, { ja, nein, uhr: setTimeout(() => { offen.delete(n); nein(new Error('KEINE_ANTWORT')); }, 60000) });
-        partner.postMessage({ nr: n, name, args }, partnerOrt);
-      };
-      if (partner) { los(); return; }
-      warten.push({ los, nein });
-      if (!rahmen) verbinde();
-      else { clearTimeout(uhr); uhr = setTimeout(aufgeben, 20000); }
-    });
-  }
-
-  /* ---------- Hilfen für die Oberfläche ---------- */
-  function el(art, text, klasse) { const e = document.createElement(art); if (text) e.textContent = text; if (klasse) e.className = klasse; return e; }
-  function melde(text, warnung) { $('meldung').textContent = text; $('meldung').className = warnung ? 'warn' : ''; }
+  const melde = (text, warnung) => App.melde(ORT, text, warnung);
+  const arbeite = (text, tun) => App.arbeite(ORT, text, tun, $('text').value);
+  const feld = (wohin, name, typ, wert) => App.feld(wohin, name, typ, wert, 'feld-' + name.replace(/\W/g, ''));
   function langesDatum(tag) {
     if (!/^\d{4}-\d\d-\d\d$/.test(tag || '')) return 'Datum fehlt';
     return new Date(tag + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   }
-
-  let beschaeftigt = false;
-  /** Führt einen Aufruf aus und sperrt so lange alle Knöpfe. */
-  async function arbeite(text, tun) {
-    if (beschaeftigt) return;
-    beschaeftigt = true;
-    const knoepfe = [...document.querySelectorAll('button')].filter((b) => !b.disabled);
-    knoepfe.forEach((b) => { b.disabled = true; });
-    melde(text);
-    try { await tun(); } catch (f) { zeigeFehler(f.message); } finally {
-      knoepfe.forEach((b) => { b.disabled = false; });
-      beschaeftigt = false;
-    }
-  }
-
-  function zeigeFehler(art) {
-    if (art === 'NICHT_EINGERICHTET') { melde('Zuerst mit deinem Kalender verbinden.', true); einstellungen(true); return; }
-    if (art === 'KEINE_ANTWORT') { melde('Google hat nicht geantwortet. Sieh im Kalender nach, bevor du es noch einmal versuchst.', true); return; }
-    if (art !== 'KEINE_VERBINDUNG' && art !== 'FALSCHE_ADRESSE') { melde('Fehler: ' + art, true); return; }
-    const hier = location.origin + location.pathname.replace(/[^\/]*$/, '');
-    melde(art === 'FALSCHE_ADRESSE' ? 'Das Skript lädt, kennt diese App aber nicht.' : 'Google zeigt das Skript hier nicht an.', true);
-    const alt = $('notweg'); if (alt) alt.remove();
-    const d = el('div'); d.id = 'notweg';
-    if (navigator.onLine === false) d.appendChild(el('p', 'Du bist offline. Dein Text bleibt stehen.', 'klein'));
-    else if (art === 'FALSCHE_ADRESSE') d.appendChild(el('p', 'In Code.gs muss hinter APP genau stehen: ' + hier, 'klein'));
-    else {
-      d.appendChild(el('p', 'Öffne das Skript direkt und sieh nach, ob dein Text schon im Feld steht.', 'klein'));
-      d.appendChild(el('p', 'Text fehlt: Es läuft noch die alte Fassung des Skripts. Unter „Bereitstellungen verwalten“ eine neue Version bereitstellen.', 'klein'));
-      d.appendChild(el('p', 'Text steht da: Google verweigert die Einbindung, meist wegen mehrerer angemeldeter Konten.', 'klein'));
-    }
-    const a = el('a', 'Direkt bei Google öffnen', 'knopf');
-    a.href = skript + '#text=' + encodeURIComponent($('text').value.trim() || 'Klavier Mittwoch 17:30'); a.target = '_blank'; a.rel = 'noopener';
-    d.appendChild(a);
-    ergebnis.prepend(d);
-  }
-
   function geschafft(text) { ergebnis.textContent = ''; $('text').value = ''; melde(text); }
-  function knopf(wohin, text, klasse, tun) { const b = el('button', text, klasse); b.type = 'button'; b.addEventListener('click', () => tun(b)); wohin.appendChild(b); return b; }
-  function feld(wohin, name, typ, wert) {
-    const d = el('div'), l = el('label', name), i = el('input');
-    i.type = typ; i.value = wert || ''; i.id = 'feld-' + name.replace(/\W/g, ''); l.htmlFor = i.id;
-    if (typ === 'text') i.autocomplete = 'off';
-    d.append(l, i); wohin.appendChild(d);
-    return i;
-  }
 
   /* ---------- Text annehmen ---------- */
   /** Mehrere kopierte WhatsApp-Nachrichten tragen „[21:41, 28.12.2026] Name:“ vorn, das sind keine Termine. */
@@ -151,7 +22,7 @@
     if (!text) { melde('Bitte zuerst etwas eingeben.', true); $('text').focus(); return; }
     ergebnis.textContent = '';
     arbeite('Wird gelesen …', async () => {
-      const e = await rufe('lesen', text);
+      const e = await termine.rufe('lesen', text);
       ergebnis.textContent = ''; melde('');
       if (e.art === 'kurs') kurs(e); else einzeln(e);
       document.activeElement.blur(); // Tastatur zu
@@ -205,11 +76,11 @@
     tag.addEventListener('change', () => {
       male();
       const t = tag.value;
-      if (t && t !== planTag) rufe('tagesplan', t).then((p) => { if (tag.value === t) { plan = p; planTag = t; male(); } }, () => {});
+      if (t && t !== planTag) termine.rufe('tagesplan', t).then((p) => { if (tag.value === t) { plan = p; planTag = t; male(); } }, () => {});
     });
 
     const unten = el('div', '', 'stapel');
-    const speichern = (text, name, ...args) => arbeite(text, async () => geschafft(await rufe(name, ...args)));
+    const speichern = (text, name, ...args) => arbeite(text, async () => geschafft(await termine.rufe(name, ...args)));
     const neu = (klasse) => knopf(unten, 'Neu eintragen', klasse, () => speichern('Wird eingetragen …', 'eintragen', [werte()]));
 
     if (e.absage) {
@@ -248,28 +119,9 @@
     knopf(unten, 'Ausgewählte eintragen', 'gelb', () => {
       const liste = e.termine.filter((t, i) => boxen[i].checked).map((t) => ({ titel: titel.value, tag: t.tag, von: t.von, bis: t.bis, ort: t.ort }));
       if (!liste.length) { melde('Kein Termin ausgewählt.', true); return; }
-      arbeite('Wird eingetragen …', async () => geschafft(await rufe('eintragen', liste)));
+      arbeite('Wird eingetragen …', async () => geschafft(await termine.rufe('eintragen', liste)));
     });
   }
-
-  /* ---------- Verbindung einstellen ---------- */
-  function einstellungen(auf) {
-    $('verbindung').hidden = !auf; $('zahnrad').setAttribute('aria-expanded', String(auf));
-    if (auf) $('adresse').value = skript;
-  }
-  $('zahnrad').addEventListener('click', () => einstellungen($('verbindung').hidden));
-  $('verbinden').addEventListener('click', () => {
-    const eingabe = $('adresse').value.trim(), neu = adresseLesen(eingabe);
-    if (!eingabe) { skript = ''; merke(''); partner = null; if (rahmen) { rahmen.remove(); rahmen = null; } clearTimeout(uhr); melde('Verbindung entfernt.'); return; }
-    if (!neu) { melde('Das ist nicht die Adresse des Skripts. Sie endet auf /exec.', true); return; }
-    skript = neu; partner = null; if (rahmen) { rahmen.remove(); rahmen = null; }
-    merke(skript); // auch ohne Verbindung behalten, sonst fehlt sie dem direkten Weg
-    ergebnis.textContent = '';
-    arbeite('Verbindung wird geprüft …', async () => {
-      await rufe('hallo');
-      einstellungen(false); melde('Verbunden.');
-    });
-  });
 
   /* ---------- Start ---------- */
   const farbe = () => { document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--grund').trim(); };
@@ -277,11 +129,25 @@
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+  /* Zwei Ansichten, gewählt unten in der Leiste */
+  const leiste = [...document.querySelectorAll('#leiste button')];
+  function zeige(sicht) {
+    leiste.forEach((b) => { if (b.dataset.sicht === sicht) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('sicht-' + b.dataset.sicht).hidden = b.dataset.sicht !== sicht; });
+    $('titel').textContent = sicht === 'interessen' ? 'Interessen' : 'Termin-Eingang';
+    history.replaceState(null, '', location.pathname + (sicht === 'interessen' ? '#interessen' : ''));
+    if (sicht === 'interessen') document.dispatchEvent(new CustomEvent('interessen-zeigen'));
+  }
+  leiste.forEach((b) => b.addEventListener('click', () => { App.einstellungen(false); zeige(b.dataset.sicht); window.scrollTo(0, 0); }));
+
   const p = new URLSearchParams(location.search);
   const geteilt = [...new Set([p.get('titel'), p.get('text'), p.get('link')].filter(Boolean))].join('\n');
-  if (location.search) history.replaceState(null, '', location.pathname);
+  const start = !geteilt && location.hash === '#interessen' ? 'interessen' : 'termine';
   if (geteilt) $('text').value = geteilt;
-  if (!skript) { einstellungen(true); melde('Noch nicht verbunden.'); }
-  else if (geteilt) erkennen();
-  else verbinde(); // schon beim Tippen aufbauen, dann geht das Erkennen schneller
+  window.addEventListener('load', () => {
+    zeige(start);
+    if (start !== 'termine') return;
+    if (!termine.adresse()) { App.einstellungen(true); App.melde({ meldung: 'meldung-verbindung' }, 'Noch nicht verbunden.'); }
+    else if (geteilt) erkennen();
+    else termine.verbinde(); // schon beim Tippen aufbauen, dann geht das Erkennen schneller
+  });
 })();
