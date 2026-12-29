@@ -18,11 +18,11 @@
   --groesse: 18px;
 
   /* Flächen und Text */
-  --grund: #e6ebf2;
+  --grund: #f3f5f9;
   --flaeche: #ffffff;
   --tinte: #16233b;
   --leise: #4f5c74;
-  --linie: #bcc7d6;
+  --linie: #ccd4e0;
 
   /* Tafel: der Tag, wie er im Kalender steht */
   --tafel: #17306b;
@@ -37,6 +37,15 @@
   --warnung: #8a4a00;
   --gefahr: #ab231c;
 
+  /* Zuganzeiger */
+  --reiter: #d9e0ec;
+  --gut: #8fe0a4;
+  --stoerung: #ffc857;
+
+  /* Linienfarben, je Thema eine */
+  --l0: #1c4fa8; --l1: #b3541e; --l2: #a3283b; --l3: #1d7a46;
+  --l4: #75409a; --l5: #00737f; --l6: #a8326f; --l7: #7a5a12;
+
   --rundung: 6px;
 }
 
@@ -50,5 +59,8 @@
     --tafel: #1f3c85;
     --warnung: #ffc673;
     --gefahr: #ff9a92;
+    --reiter: #26334d;
+    --l0: #7fa8f5; --l1: #f0965c; --l2: #f28492; --l3: #66c78e;
+    --l4: #c69be6; --l5: #5cc4cf; --l6: #ee8fbd; --l7: #d9b45a;
   }
 }

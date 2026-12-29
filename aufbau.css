@@ -66,8 +66,9 @@ details[open] + .stapel { margin-top: 1rem; }
 
 /* Leiste unten, mit dem Daumen erreichbar */
 #leiste { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--flaeche); border-top: 1px solid var(--linie); padding-bottom: env(safe-area-inset-bottom); }
-#leiste button { border: 0; border-top: 3px solid transparent; border-radius: 0; min-height: 3.4rem; padding-inline: 0; font-size: .88rem; color: var(--leise); }
-#leiste [aria-current] { color: var(--tinte); border-top-color: var(--tinte); }
+#leiste button { border: 0; border-top: 3px solid transparent; border-radius: 0; min-height: 3.6rem; padding: .3rem 0; font-size: .8rem; color: var(--leise); }
+#leiste svg { display: block; width: 1.35rem; margin: 0 auto .1rem; }
+#leiste [aria-current] { color: var(--l0); border-top-color: var(--l0); }
 
 /* Interessen */
 .arten { display: grid; grid-template-columns: repeat(4, 1fr); }
@@ -111,7 +112,6 @@ input[type=radio] { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; ac
 #sicht-wuensche .aus small { display: none; }
 
 /* Heute */
-.weg { margin: .8rem 0 0; }
 .meldungen .titel.warn { color: var(--warnung); }
 #sicht-heute .meldung { margin: 0; }
 #sicht-heute .meldung:not(:empty) { margin: .8rem 0; }
@@ -119,7 +119,8 @@ input[type=radio] { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; ac
 .tafel p { padding: 0 .8rem .3rem; color: var(--tafel-leise); }
 #heute-konzerte > .klein { margin-top: 1rem; }
 .meldungen { list-style: none; margin: 0; padding: 0; }
-.meldungen li { padding: .55rem 0 .65rem; border-bottom: 1px solid var(--linie); overflow-wrap: anywhere; }
+.meldungen li { padding: .55rem 0 .65rem; overflow-wrap: anywhere; }
+#konzertliste .meldungen li { border-bottom: 1px solid var(--linie); }
 .meldungen .titel { display: block; color: inherit; font-weight: 600; line-height: 1.3; text-decoration: none; }
 .meldungen a.titel { padding: .2rem 0; }
 .meldungen a.titel:hover { text-decoration: underline; }
@@ -127,3 +128,61 @@ input[type=radio] { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; ac
 .meldungen p { margin: .2rem 0 0; font-size: .95rem; }
 .mehr { border: 0; min-height: 2.75rem; text-align: left; padding-inline: 0; }
 .stand { margin-top: 1.4rem; }
+
+/* Der Zuganzeiger mit zwei Registerkarten */
+.reiter { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
+.reiter button { min-height: 2.8rem; border: 0; border-radius: var(--rundung) var(--rundung) 0 0; font-family: var(--schrift-tafel); background: var(--reiter); color: var(--tinte); }
+.reiter [aria-selected=true] { background: var(--tafel); color: var(--tafel-tinte); }
+.anzeiger { background: var(--tafel); color: var(--tafel-tinte); border-radius: 0 0 var(--rundung) var(--rundung); font-family: var(--schrift-tafel); font-weight: 600; padding: .8rem 1rem .3rem; }
+.anzeiger.leer { min-height: 20rem; color: var(--tafel-leise); border-radius: var(--rundung); }
+.alt { opacity: .6; }
+.strecke { color: var(--tafel-leise); margin: 0 0 .5rem; }
+.anzeiger ul { list-style: none; margin: 0 -1rem; padding: 0; }
+.anzeiger li { display: grid; grid-template-columns: 3.7rem 1fr auto; align-items: start; gap: .5rem; padding: .55rem 1rem; border-top: 1px solid rgb(255 255 255 / .16); }
+.anzeiger li b { font-size: 1.4rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.anzeiger li small { display: block; font-size: .9rem; line-height: 1.3; color: var(--tafel-leise); }
+.anzeiger .beste { background: rgb(255 255 255 / .13); }
+.linien { display: flex; flex-wrap: wrap; gap: .3rem; margin: .05rem 0 .2rem; }
+.linie { background: var(--tafel-tinte); color: var(--tafel); border-radius: 1rem; padding: .05rem .55rem; line-height: 1.35; white-space: nowrap; }
+.an { text-align: right; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.anzeiger li .an small { color: var(--tafel-tinte); }
+.anzeiger li small.warnung { color: var(--stoerung); }
+.anzeiger .zuege li { grid-template-columns: 3.7rem 1fr; align-items: baseline; }
+.anzeiger .aus { color: var(--stoerung); }
+.anzeiger .aus b { color: var(--tafel-leise); text-decoration: line-through; }
+.urteil { margin: .8rem 0 0; line-height: 1.3; }
+.gut .urteil { color: var(--gut); }
+.schlecht .urteil { color: var(--stoerung); }
+.hinweis { font: 400 1rem/1.4 var(--schrift); margin: .4rem 0 0; color: var(--tafel-leise); }
+.anzeiger button { border-color: transparent; }
+.anzeiger :focus-visible { outline-color: var(--tafel-tinte); }
+.anzeiger .neu { text-align: left; padding: 0; margin-top: .3rem; font: 400 .9rem/1.3 var(--schrift); color: var(--tafel-leise); text-decoration: underline; text-underline-offset: .2em; }
+.vorschau { margin: .7rem 0 0; }
+
+/* Heute: der Tag als Fahrplan */
+.fahrplan h2 { font-size: 1.35rem; margin: 1.7rem 0 .3rem; }
+.fahrplan ul { list-style: none; margin: 0; padding: 0; }
+.fahrplan li { display: grid; grid-template-columns: 3.3rem 1fr; gap: 1.9rem; position: relative; padding: .4rem 0; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.fahrplan li > span:first-child { font-family: var(--schrift-tafel); font-variant-numeric: tabular-nums; }
+.fahrplan small { display: block; font-weight: 400; font-size: .85rem; color: var(--leise); }
+.fahrplan .vorbei { color: var(--leise); font-weight: 400; }
+.fahrplan li::before, .fahrplan li::after { left: 4.1rem; }
+
+/* Heute: jedes Thema eine Linie, jede Meldung ein Halt */
+.fahrplan { --f: var(--l0); }
+.l0 { --f: var(--l0); } .l1 { --f: var(--l1); } .l2 { --f: var(--l2); } .l3 { --f: var(--l3); }
+.l4 { --f: var(--l4); } .l5 { --f: var(--l5); } .l6 { --f: var(--l6); } .l7 { --f: var(--l7); }
+.band h2 { font-size: 1.35rem; margin: 1.9rem 0 .2rem; color: var(--f); }
+.band .meldungen li { position: relative; padding-left: 1.7rem; }
+.band .meldungen li::before, .fahrplan li::before { content: ""; position: absolute; width: 4px; top: 0; bottom: 0; background: var(--f); }
+.band .meldungen li::before { left: .35rem; }
+.band .meldungen li:first-child::before, .fahrplan li:first-child::before { top: 1rem; }
+.band .meldungen li:last-child::before, .fahrplan li:last-child::before { bottom: auto; height: 1rem; }
+.band .meldungen li:only-child::before, .fahrplan li:only-child::before { display: none; }
+.band .meldungen li::after, .fahrplan li::after { content: ""; position: absolute; box-sizing: border-box; top: .85rem; width: 18px; height: 18px; margin-left: -7px; border-radius: 50%; background: var(--grund); border: 3px solid var(--f); }
+.fahrplan li::after { top: .5rem; }
+.band .meldungen li::after { left: .35rem; }
+.fahrplan .vorbei::after { background: var(--f); }
+.band .meldungen li:first-child .titel { font-size: 1.1rem; }
+.band .meldungen li + li p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; color: var(--leise); }
+.band .mehr { padding-left: 1.7rem; color: var(--f); }

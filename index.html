@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="">
-<title>Termine</title>
+<title>Kursbuch</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="symbol-192.png">
 <link rel="stylesheet" href="gestaltung.css">
@@ -37,12 +37,16 @@
 
   <section id="sicht-heute">
     <section>
-      <div id="meldung-heute" class="meldung" role="status"></div>
-      <div id="heute-termine"></div>
+      <div id="heute-live"></div>
+      <div id="meldung-live" class="meldung" role="status"></div>
     </section>
     <section>
       <div id="meldung-weg" class="meldung" role="status"></div>
       <div id="heute-weg"></div>
+    </section>
+    <section>
+      <div id="meldung-heute" class="meldung" role="status"></div>
+      <div id="heute-termine"></div>
     </section>
     <section>
       <div id="meldung-preise" class="meldung" role="status"></div>
@@ -61,6 +65,12 @@
       <div id="heute-nachrichten"></div>
     </section>
     <div class="stapel"><button id="neu-laden" type="button">Neu laden</button></div>
+  </section>
+
+  <section id="sicht-bahn" hidden>
+    <div id="bahn-live"></div>
+    <div id="meldung-bahn" class="meldung" role="status"></div>
+    <div class="stapel"><button id="bahn-zurueck" type="button">Ganze Übersicht</button></div>
   </section>
 
   <section id="sicht-konzerte" hidden>
@@ -101,10 +111,10 @@
   </section>
 </main>
 <nav id="leiste" aria-label="Ansicht">
-  <button type="button" data-sicht="heute" aria-current="page">Heute</button>
-  <button type="button" data-sicht="termine">Termine</button>
-  <button type="button" data-sicht="wuensche">Wünsche</button>
-  <button type="button" data-sicht="interessen">Interessen</button>
+  <button type="button" data-sicht="heute" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v18"/><circle cx="6" cy="6" r="2.4" fill="var(--flaeche)"/><circle cx="6" cy="17" r="2.4" fill="var(--flaeche)"/><path d="M12 6h8M12 17h6"/></svg>Heute</button>
+  <button type="button" data-sicht="termine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 12.5v5M9.5 15h5"/></svg>Termine</button>
+  <button type="button" data-sicht="wuensche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/></svg>Wünsche</button>
+  <button type="button" data-sicht="interessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Interessen</button>
 </nav>
 <script src="verbindung.js"></script>
 <script src="heute.js"></script>

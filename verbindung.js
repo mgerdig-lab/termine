@@ -1,5 +1,5 @@
 /*
- * Gemeinsame Teile der App, Fassung 4 (29.12.2026)
+ * Gemeinsame Teile von „Kursbuch“, Fassung 6 (29.12.2026)
  *
  * Diese Dateien sind öffentlich lesbar und enthalten deshalb nichts Persönliches.
  * Alles Persönliche liegt im eigenen Google-Konto. Zwei eigene Google-Skripte
@@ -123,7 +123,7 @@ window.App = (function () {
       d.appendChild(el('p', 'Text fehlt: Es läuft noch die alte Fassung des Skripts. Unter „Bereitstellungen verwalten“ eine neue Version bereitstellen.', 'klein'));
       d.appendChild(el('p', 'Text steht da: Google verweigert die Einbindung, meist wegen mehrerer angemeldeter Konten.', 'klein'));
     } else {
-      d.appendChild(el('p', 'Öffne das Skript direkt. Dort muss „Konzert-Alert, Fassung 3, ist bereitgestellt“ stehen. Sonst fehlt noch die Bereitstellung als Web-App.', 'klein'));
+      d.appendChild(el('p', 'Öffne das Skript direkt. Dort muss „Konzert-Alert“ und „ist bereitgestellt“ stehen. Sonst fehlt noch die Bereitstellung als Web-App.', 'klein'));
       d.appendChild(el('p', 'Steht es da, verweigert Google die Einbindung, meist wegen mehrerer angemeldeter Konten.', 'klein'));
     }
     const a = el('a', 'Direkt bei Google öffnen', 'knopf');
