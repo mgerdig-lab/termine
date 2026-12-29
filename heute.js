@@ -157,11 +157,15 @@
     });
   }
 
-  /** Gutscheine und Meilen, die in den nächsten 30 Tagen verfallen */
+  /** Vorverkäufe von sieben Tagen vorher bis sieben Tage danach, dazu Gutscheine und Meilen, die in den nächsten 30 Tagen verfallen */
   function ladeAblauf() {
     return arbeite(A, '', async () => {
       const e = await interessen.rufe('merkliste'), ziel = $('heute-ablauf'), jetzt = new Date();
-      const bis = alsTag(new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate() + 30));
+      const inTagen = (n) => alsTag(new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate() + n)), vvk = $('heute-vorverkauf');
+      const start = (e.vorverkauf || []).filter((v) => v.ab && v.ab >= inTagen(-7) && v.ab <= inTagen(7)).sort((a, b) => (a.ab < b.ab ? -1 : 1));
+      vvk.textContent = '';
+      if (start.length) gruppe(vvk, 'Vorverkauf', start.map((v) => ({ titel: v.was, link: v.link, v })), (m) => [App.vorverkaufText(m.v.ab), m.v.ort, m.v.notiz].filter(Boolean).join(', '), 4);
+      const bis = inTagen(30);
       const bald = e.guthaben.filter((g) => g.fertig !== 'ja' && g.ablauf >= alsTag(jetzt) && g.ablauf <= bis).sort((a, b) => (a.ablauf < b.ablauf ? -1 : 1));
       ziel.textContent = '';
       if (bald.length) gruppe(ziel, 'Läuft bald ab', bald.map((g) => ({ titel: g.was, link: g.link, bis: g })), (m) => ['gültig bis ' + m.bis.ablauf.split('-').reverse().join('.'), m.bis.wert].filter(Boolean).join(', '), 2);

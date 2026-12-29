@@ -195,3 +195,12 @@ input[type=radio] { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; ac
 #reise-form .paar > div { min-width: 0; }
 #reise-form .paar label { margin-top: .75rem; }
 @media (max-width: 22rem) { #reise-form .paar { grid-template-columns: 1fr; gap: 0; } }
+
+/* Vorverkäufe in der Ansicht „Konzerte“ */
+#vorverkauf { margin-bottom: 1.2rem; }
+#vorverkauf h2 { margin-top: .4rem; }
+#vorverkauf .zeile { display: block; }
+#meldung-konzertliste:empty { min-height: 0; padding: 0; }
+#vorverkauf .mehr, #konzertliste li .mehr { color: var(--l4); }
+#konzertliste li .mehr { min-height: 2.4rem; padding-block: .2rem; font-size: .9rem; }
+.meldungen small.vvk { color: var(--l4); font-weight: 600; }
