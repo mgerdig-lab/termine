@@ -1,5 +1,5 @@
 /*
- * Gemeinsame Teile von „Kursbuch“, Fassung 6 (29.12.2026)
+ * Gemeinsame Teile von „Kursbuch“, Fassung 7 (29.12.2026)
  *
  * Diese Dateien sind öffentlich lesbar und enthalten deshalb nichts Persönliches.
  * Alles Persönliche liegt im eigenen Google-Konto. Zwei eigene Google-Skripte

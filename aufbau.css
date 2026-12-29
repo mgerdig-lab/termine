@@ -186,3 +186,12 @@ input[type=radio] { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; ac
 .band .meldungen li:first-child .titel { font-size: 1.1rem; }
 .band .meldungen li + li p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; color: var(--leise); }
 .band .mehr { padding-left: 1.7rem; color: var(--f); }
+
+/* Reisen und Feste */
+.zeile { text-align: left; border: 0; padding: .3rem 0; }
+#reisen-liste small { display: block; font-weight: 400; font-size: .85rem; color: var(--leise); }
+#reise-form .klein { margin: .4rem 0 0; }
+#reise-form .paar { margin-top: 0; }
+#reise-form .paar > div { min-width: 0; }
+#reise-form .paar label { margin-top: .75rem; }
+@media (max-width: 22rem) { #reise-form .paar { grid-template-columns: 1fr; gap: 0; } }

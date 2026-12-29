@@ -130,10 +130,10 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   /* Ansichten, gewählt unten in der Leiste. Eine neue braucht: Knopf, Abschnitt „sicht-…“, Titel hier */
-  const TITEL = { heute: 'Heute', bahn: 'Deine Bahn', konzerte: 'Konzerte', termine: 'Termine', wuensche: 'Wünsche', interessen: 'Interessen' };
+  const TITEL = { heute: 'Heute', bahn: 'Deine Bahn', konzerte: 'Konzerte', termine: 'Termine', reisen: 'Reisen und Feste', wuensche: 'Wünsche', interessen: 'Interessen' };
   const leiste = [...document.querySelectorAll('#leiste button')];
   function zeige(sicht) {
-    const eintrag = sicht === 'konzerte' || sicht === 'bahn' ? 'heute' : sicht; // beide gehören zu „Heute“
+    const eintrag = { konzerte: 'heute', bahn: 'heute', reisen: 'termine' }[sicht] || sicht; // Unteransichten
     leiste.forEach((b) => { if (b.dataset.sicht === eintrag) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     Object.keys(TITEL).forEach((s) => { $('sicht-' + s).hidden = s !== sicht; });
     $('titel').textContent = TITEL[sicht];
@@ -174,7 +174,7 @@
   }
   window.addEventListener('load', () => {
     zeige(start);
-    if (['interessen', 'wuensche', 'konzerte', 'bahn'].includes(start)) return;
+    if (['interessen', 'wuensche', 'konzerte', 'bahn', 'reisen'].includes(start)) return;
     if (link && !vomAddon && App.interessen.adresse()) { fragen(); return; }
     if (!termine.adresse() && (start === 'termine' || !App.interessen.adresse())) { App.einstellungen(true); App.melde({ meldung: 'meldung-verbindung' }, 'Noch nicht verbunden.'); }
     else if (geteilt) erkennen();
