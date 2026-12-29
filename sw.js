@@ -3,8 +3,8 @@
  * Adresse der Seite; er wird hier abgeschnitten und nie an GitHub geschickt.
  * Neue Dateien erscheinen beim zweiten Öffnen.
  */
-const LAGER = 'termin-app-3';
-const NOETIG = ['index.html', 'gestaltung.css', 'aufbau.css', 'verbindung.js', 'interessen.js', 'app.js'];
+const LAGER = 'termin-app-4';
+const NOETIG = ['index.html', 'gestaltung.css', 'aufbau.css', 'verbindung.js', 'heute.js', 'konzerte.js', 'wuensche.js', 'interessen.js', 'app.js'];
 // Fehlt hiervon etwas, läuft die App trotzdem
 const ZUSATZ = ['manifest.webmanifest', 'symbol-192.png', 'barlow-latin-400-normal.woff2', 'barlow-latin-600-normal.woff2', 'barlow-semi-condensed-latin-600-normal.woff2'];
 

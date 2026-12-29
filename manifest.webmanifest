@@ -13,6 +13,9 @@
     { "src": "symbol-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "symbol-rund-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
+  "shortcuts": [
+    { "name": "Termin eintragen", "url": "./#termine", "icons": [{ "src": "symbol-192.png", "sizes": "192x192" }] }
+  ],
   "share_target": {
     "action": "./",
     "method": "GET",

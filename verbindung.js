@@ -1,5 +1,5 @@
 /*
- * Gemeinsame Teile der App, Fassung 3 (28.12.2026)
+ * Gemeinsame Teile der App, Fassung 4 (29.12.2026)
  *
  * Diese Dateien sind öffentlich lesbar und enthalten deshalb nichts Persönliches.
  * Alles Persönliche liegt im eigenen Google-Konto. Zwei eigene Google-Skripte
@@ -105,12 +105,13 @@ window.App = (function () {
 
   /* ---------- Meldungen und Fehler ---------- */
   /** ort: { meldung, ausgabe } mit den Kennungen der beiden Elemente einer Ansicht */
-  function melde(ort, text, warnung) { const m = $(ort.meldung); m.textContent = text; m.className = 'meldung' + (warnung ? ' warn' : ''); }
+  function melde(ort, text, warnung) { const m = $(ort.meldung); m.textContent = text; m.classList.toggle('warn', !!warnung); }
 
   function zeigeFehler(ort, f, text) {
     const art = f.message, name = f.wo ? f.wo.name : '';
     if (art === 'NICHT_EINGERICHTET') { melde(ort, 'Zuerst mit dem Skript „' + name + '“ verbinden.', true); einstellungen(true, f.wo.feldId); return; }
     if (art === 'KEINE_ANTWORT') { melde(ort, 'Google hat nicht geantwortet. Sieh nach, ob es angekommen ist, bevor du es noch einmal versuchst.', true); return; }
+    if (art === 'Unbekannter Aufruf.') { melde(ort, 'Bei Google läuft noch die alte Fassung des Skripts „' + name + '“. Dort unter „Bereitstellungen verwalten“ eine neue Version bereitstellen.', true); return; }
     if (art !== 'KEINE_VERBINDUNG' && art !== 'FALSCHE_ADRESSE') { melde(ort, 'Fehler: ' + art, true); return; }
     melde(ort, art === 'FALSCHE_ADRESSE' ? 'Das Skript lädt, kennt diese App aber nicht.' : 'Google zeigt das Skript „' + name + '“ hier nicht an.', true);
     const alt = $('notweg'); if (alt) alt.remove();
@@ -122,7 +123,7 @@ window.App = (function () {
       d.appendChild(el('p', 'Text fehlt: Es läuft noch die alte Fassung des Skripts. Unter „Bereitstellungen verwalten“ eine neue Version bereitstellen.', 'klein'));
       d.appendChild(el('p', 'Text steht da: Google verweigert die Einbindung, meist wegen mehrerer angemeldeter Konten.', 'klein'));
     } else {
-      d.appendChild(el('p', 'Öffne das Skript direkt. Dort muss „Konzert-Alert, Fassung 2, ist bereitgestellt“ stehen. Sonst fehlt noch die Bereitstellung als Web-App.', 'klein'));
+      d.appendChild(el('p', 'Öffne das Skript direkt. Dort muss „Konzert-Alert, Fassung 3, ist bereitgestellt“ stehen. Sonst fehlt noch die Bereitstellung als Web-App.', 'klein'));
       d.appendChild(el('p', 'Steht es da, verweigert Google die Einbindung, meist wegen mehrerer angemeldeter Konten.', 'klein'));
     }
     const a = el('a', 'Direkt bei Google öffnen', 'knopf');

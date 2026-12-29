@@ -16,7 +16,7 @@
 <body>
 <main>
   <header>
-    <h1 id="titel">Termin-Eingang</h1>
+    <h1 id="titel">Heute</h1>
     <button id="zahnrad" type="button" aria-label="Verbindung einstellen" aria-expanded="false" aria-controls="verbindung">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
     </button>
@@ -27,14 +27,52 @@
     <p>Die Adressen beginnen mit script.google.com und enden auf /exec. Sie bleiben nur auf diesem Gerät.</p>
     <label for="adresse">Termine, Skript „Termin-Eingang“</label>
     <input id="adresse" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label for="adresse-interessen">Interessen, Skript „Konzert-Alert“</label>
+    <label for="adresse-interessen">Interessen, Wünsche und Nachrichten, Skript „Konzert-Alert“</label>
     <input id="adresse-interessen" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="stapel"><button id="verbinden" class="blau" type="button">Verbinden</button></div>
     <div id="meldung-verbindung" class="meldung" role="status"></div>
     <div id="verbindung-hilfe"></div>
+
   </section>
 
-  <section id="sicht-termine">
+  <section id="sicht-heute">
+    <section>
+      <div id="meldung-heute" class="meldung" role="status"></div>
+      <div id="heute-termine"></div>
+    </section>
+    <section>
+      <div id="meldung-weg" class="meldung" role="status"></div>
+      <div id="heute-weg"></div>
+    </section>
+    <section>
+      <div id="meldung-preise" class="meldung" role="status"></div>
+      <div id="heute-preise"></div>
+    </section>
+    <section>
+      <div id="meldung-ablauf" class="meldung" role="status"></div>
+      <div id="heute-ablauf"></div>
+    </section>
+    <section>
+      <div id="meldung-konzerte" class="meldung" role="status"></div>
+      <div id="heute-konzerte"></div>
+    </section>
+    <section>
+      <div id="meldung-nachrichten" class="meldung" role="status"></div>
+      <div id="heute-nachrichten"></div>
+    </section>
+    <div class="stapel"><button id="neu-laden" type="button">Neu laden</button></div>
+  </section>
+
+  <section id="sicht-konzerte" hidden>
+    <button id="konzerte-zurueck" class="mehr" type="button">Zurück zu Heute</button>
+    <div id="konzert-arten" class="arten zwei" role="group" aria-label="Auswahl"></div>
+    <label for="konzert-suche">Suchen: Titel, Künstler, Ort oder Monat</label>
+    <input id="konzert-suche" type="search" autocomplete="off">
+    <div id="meldung-konzertliste" class="meldung" role="status"></div>
+    <div id="konzertliste"></div>
+  </section>
+
+  <section id="sicht-termine" hidden>
     <label for="text">Satz, Nachricht oder Text einer Kursseite</label>
     <textarea id="text" placeholder="Klavier Mittwoch 17:30"></textarea>
     <div class="paar">
@@ -45,19 +83,33 @@
     <div id="ergebnis"></div>
   </section>
 
+  <section id="sicht-wuensche" hidden>
+    <div id="wunsch-arten" class="arten zwei" role="group" aria-label="Liste"></div>
+    <div id="meldung-wuensche" class="meldung oben" role="status"></div>
+    <div id="wuensche-hilfe"></div>
+    <div id="wunsch-neu"></div>
+    <ul id="wunsch-liste" class="liste"></ul>
+    <div id="wunsch-fertige"></div>
+  </section>
+
   <section id="sicht-interessen" hidden>
     <div id="arten" class="arten" role="group" aria-label="Art"></div>
-    <div id="meldung-interessen" class="meldung" role="status"></div>
+    <div id="meldung-interessen" class="meldung oben" role="status"></div>
     <div id="interessen-hilfe"></div>
     <div id="neu"></div>
-    <ul id="liste"></ul>
+    <ul id="liste" class="liste"></ul>
   </section>
 </main>
 <nav id="leiste" aria-label="Ansicht">
-  <button type="button" data-sicht="termine" aria-current="page">Termine</button>
+  <button type="button" data-sicht="heute" aria-current="page">Heute</button>
+  <button type="button" data-sicht="termine">Termine</button>
+  <button type="button" data-sicht="wuensche">Wünsche</button>
   <button type="button" data-sicht="interessen">Interessen</button>
 </nav>
 <script src="verbindung.js"></script>
+<script src="heute.js"></script>
+<script src="konzerte.js"></script>
+<script src="wuensche.js"></script>
 <script src="interessen.js"></script>
 <script src="app.js"></script>
 </body>

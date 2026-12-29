@@ -62,6 +62,8 @@
     return li;
   }
 
+  function geaendert() { document.dispatchEvent(new CustomEvent('interessen-geaendert')); }
+
   /** Sofort anzeigen, im Hintergrund speichern, bei einem Fehler zurückstellen. */
   function aendern(x, neu) {
     const vorher = {}; Object.keys(neu).forEach((k) => { vorher[k] = x[k]; });
@@ -69,7 +71,7 @@
     const setze = (w) => { Object.assign(x, w); const alt = $('liste').querySelector('[data-id="' + CSS.escape(x.id) + '"]'); if (alt && offen !== x.id) { const mitFokus = alt.contains(document.activeElement) && document.activeElement.className, n = zeile(x); alt.replaceWith(n); if (mitFokus !== false) { const f = n.querySelector('.schalter, [aria-pressed=true]'); if (f) f.focus({ preventScroll: true }); } } else if (alt) male(); };
     setze(neu); melde(ORT, 'Wird gespeichert …');
     interessen.rufe('interesseSpeichern', fuerSkript(x)).then(
-      () => { if (x.nr === nr) melde(ORT, 'Gespeichert: ' + x.name + '.'); },
+      () => { geaendert(); if (x.nr === nr) melde(ORT, 'Gespeichert: ' + x.name + '.'); },
       (f) => { if (x.nr === nr) setze(vorher); zeigeFehler(ORT, f); });
   }
   function fuerSkript(x) { const { id, name, art: a, aktiv, konzerte, nachrichten, preise, umkreis, begriffe } = x; return { id, name, art: a, aktiv, konzerte, nachrichten, preise, umkreis, begriffe }; }
@@ -81,7 +83,7 @@
     if (!x.id) begriffe.placeholder = 'leer heißt: der Name';
     const haken = {};
     const satz = el('fieldset'); satz.appendChild(el('legend', film ? 'Außerdem' : 'Wofür'));
-    [['konzerte', 'Konzerte'], ['nachrichten', 'Nachrichten (erst mit dem Daily)'], ['preise', 'Preise (erst mit dem Daily)']].forEach(([k, text]) => {
+    [['konzerte', 'Konzerte'], ['nachrichten', 'Nachrichten in „Heute“'], ['preise', 'Preise (noch ohne Wirkung)']].forEach(([k, text]) => {
       if (film && k === 'konzerte') return;
       const l = el('label', '', 'wahl'), i = el('input'); i.type = 'checkbox'; i.checked = x[k] === 'ja'; l.append(i, el('span', text)); satz.appendChild(l); haken[k] = i;
     });
@@ -101,6 +103,7 @@
       const neu = { ...fuerSkript(x), name: name.value, begriffe: begriffe.value, umkreis, konzerte: film ? x.konzerte : jn(haken.konzerte), nachrichten: jn(haken.nachrichten), preise: jn(haken.preise) };
       arbeite(ORT, 'Wird gespeichert …', async () => {
         const da = await interessen.rufe('interesseSpeichern', neu);
+        geaendert();
         if (x.id) Object.assign(x, da); else liste.push(da);
         offen = ''; male(); melde(ORT, (x.id ? 'Gespeichert: ' : 'Hinzugefügt: ') + da.name + '.');
       });
@@ -112,6 +115,7 @@
         if (!sicher) { sicher = true; b.textContent = 'Wirklich löschen? ' + x.name; return; }
         arbeite(ORT, 'Wird gelöscht …', async () => {
           await interessen.rufe('interesseLoeschen', x.id);
+          geaendert();
           liste = liste.filter((y) => y !== x); offen = ''; male(); melde(ORT, 'Gelöscht: ' + x.name + '.');
         });
       });

@@ -129,25 +129,56 @@
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-  /* Zwei Ansichten, gewählt unten in der Leiste */
+  /* Ansichten, gewählt unten in der Leiste. Eine neue braucht: Knopf, Abschnitt „sicht-…“, Titel hier */
+  const TITEL = { heute: 'Heute', konzerte: 'Konzerte', termine: 'Termin-Eingang', wuensche: 'Wünsche', interessen: 'Interessen' };
   const leiste = [...document.querySelectorAll('#leiste button')];
   function zeige(sicht) {
-    leiste.forEach((b) => { if (b.dataset.sicht === sicht) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('sicht-' + b.dataset.sicht).hidden = b.dataset.sicht !== sicht; });
-    $('titel').textContent = sicht === 'interessen' ? 'Interessen' : 'Termin-Eingang';
-    history.replaceState(null, '', location.pathname + (sicht === 'interessen' ? '#interessen' : ''));
-    if (sicht === 'interessen') document.dispatchEvent(new CustomEvent('interessen-zeigen'));
+    const eintrag = sicht === 'konzerte' ? 'heute' : sicht; // „Konzerte“ gehört zu „Heute“
+    leiste.forEach((b) => { if (b.dataset.sicht === eintrag) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    Object.keys(TITEL).forEach((s) => { $('sicht-' + s).hidden = s !== sicht; });
+    $('titel').textContent = TITEL[sicht];
+    history.replaceState(null, '', location.pathname + (sicht === 'heute' ? '' : '#' + sicht));
+    document.dispatchEvent(new CustomEvent(sicht + '-zeigen'));
   }
-  leiste.forEach((b) => b.addEventListener('click', () => { App.einstellungen(false); zeige(b.dataset.sicht); window.scrollTo(0, 0); }));
+  function wechsle(sicht) { App.einstellungen(false); zeige(sicht); window.scrollTo(0, 0); }
+  leiste.forEach((b) => b.addEventListener('click', () => wechsle(b.dataset.sicht)));
+  document.addEventListener('ansicht', (e) => wechsle(e.detail));
 
-  const p = new URLSearchParams(location.search);
-  const geteilt = [...new Set([p.get('titel'), p.get('text'), p.get('link')].filter(Boolean))].join('\n');
-  const start = !geteilt && location.hash === '#interessen' ? 'interessen' : 'termine';
+  /** Das Addon hängt den Text hinter #text=, so geht er nicht an GitHub. */
+  const ausHash = () => { if (!location.hash.startsWith('#text=')) return ''; try { return decodeURIComponent(location.hash.slice(6)); } catch (f) { return ''; } };
+  /** Aufruf per Tastenkürzel: liest die Zwischenablage, sobald das Fenster vorn ist. */
+  function ausZwischenablage() {
+    let fertig = false;
+    const lies = async () => {
+      if (fertig || !document.hasFocus()) return;
+      try { const t = await navigator.clipboard.readText(); if (fertig) return; fertig = true; if (!t.trim()) { melde('Die Zwischenablage ist leer. Erst markieren, Strg + C, dann das Kürzel.', true); return; } $('text').value = t; erkennen(); } catch (f) { if (!fertig) melde('Bitte einmal auf „Einfügen“ klicken und Chrome den Zugriff erlauben.', true); }
+    };
+    window.addEventListener('focus', lies); lies();
+  }
+  window.addEventListener('hashchange', () => { const t = ausHash(); if (t) { wechsle('termine'); $('text').value = t; erkennen(); } else if (location.hash === '#einfuegen') { wechsle('termine'); ausZwischenablage(); } });
+
+  const p = new URLSearchParams(location.search), kurz = location.hash === '#einfuegen', vomAddon = ausHash();
+  const geteilt = vomAddon || [...new Set([p.get('titel'), p.get('text'), p.get('link')].filter(Boolean))].join('\n');
+  const start = geteilt || kurz ? 'termine' : TITEL[location.hash.slice(1)] ? location.hash.slice(1) : 'heute';
   if (geteilt) $('text').value = geteilt;
+  /** Ein geteilter Link kann beides sein, ein Termin oder ein Wunsch. */
+  const link = (/https?:\/\/[^\s<>"]+/.exec(geteilt) || [''])[0];
+  function fragen() {
+    melde('Was soll daraus werden?');
+    const wahl = el('div', '', 'stapel'); ergebnis.replaceChildren(wahl);
+    knopf(wahl, 'Termin erkennen', '', erkennen);
+    knopf(wahl, 'Auf die Wunschliste', '', () => {
+      const was = geteilt.split(link).join(' ').replace(/\s+/g, ' ').trim().slice(0, 150);
+      geschafft(''); document.dispatchEvent(new CustomEvent('wunsch-neu', { detail: { was, link } })); zeige('wuensche');
+    });
+  }
   window.addEventListener('load', () => {
     zeige(start);
-    if (start !== 'termine') return;
-    if (!termine.adresse()) { App.einstellungen(true); App.melde({ meldung: 'meldung-verbindung' }, 'Noch nicht verbunden.'); }
+    if (['interessen', 'wuensche', 'konzerte'].includes(start)) return;
+    if (link && !vomAddon && App.interessen.adresse()) { fragen(); return; }
+    if (!termine.adresse() && (start === 'termine' || !App.interessen.adresse())) { App.einstellungen(true); App.melde({ meldung: 'meldung-verbindung' }, 'Noch nicht verbunden.'); }
     else if (geteilt) erkennen();
-    else termine.verbinde(); // schon beim Tippen aufbauen, dann geht das Erkennen schneller
+    else if (kurz) ausZwischenablage();
+    else if (start === 'termine') termine.verbinde(); // schon beim Tippen aufbauen, dann geht das Erkennen schneller
   });
 })();
