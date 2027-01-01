@@ -105,7 +105,7 @@ input[type=radio] { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; ac
 /* Wünsche */
 .haken { margin: 0; padding: .6rem .3rem .6rem 0; }
 .haken input { display: block; margin: 0; }
-#sicht-wuensche .ziel { display: inline-block; margin-left: 2.3rem; padding: .35rem 0; color: var(--leise); font-size: .85rem; }
+#sicht-wuensche .ziel, #sicht-datenlecks .ziel { display: inline-block; margin-left: 2.3rem; padding: .35rem 0; color: var(--leise); font-size: .85rem; }
 #sicht-wuensche .aus .name { text-decoration: line-through; }
 #sicht-wuensche .aus small { display: none; }
 
@@ -222,3 +222,8 @@ input[type=radio] { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; ac
 .zeile.block small.warn { color: var(--warnung); }
 .zeile.block small.preis { color: var(--l3); font-weight: 600; }
 #angebot-liste a.knopf { display: block; }
+
+/* Datenlecks */
+#sicht-datenlecks h2 { margin-top: 1.2rem; }
+#sicht-datenlecks .ziel { margin-left: 0; }
+#datenlecks-liste > button:not(.mehr) { margin-top: 1rem; }

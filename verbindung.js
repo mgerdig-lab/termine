@@ -1,5 +1,5 @@
 /*
- * Gemeinsame Teile von „Kursbuch“, Fassung 10 (01.01.2027)
+ * Gemeinsame Teile von „Kursbuch“, Fassung 11 (01.01.2027)
  *
  * Diese Dateien sind öffentlich lesbar und enthalten deshalb nichts Persönliches.
  * Alles Persönliche liegt im eigenen Google-Konto. Die eigenen Google-Skripte
@@ -20,6 +20,20 @@ window.App = (function () {
     d.append(l, i); wohin.appendChild(d);
     return i;
   }
+
+  /** Baut Eingaben aus [Name im Skript, Beschriftung, Typ, Auswahl] und legt sie in f ab. */
+  function felder(d, liste, x, f) {
+    liste.forEach(([n, name, typ, wahl]) => {
+      if (typ === 'haken') { const l = el('label', '', 'wahl'), i = f[n] = el('input'); i.type = 'checkbox'; i.checked = x[n] === 'ja'; l.append(i, el('span', name)); d.appendChild(l); return; }
+      if (typ === 'wahl') {
+        const l = el('label', name), s = f[n] = el('select'); s.id = 'wahl-' + n; l.htmlFor = s.id;
+        wahl.forEach(([w, text]) => { const o = el('option', text); o.value = w; s.appendChild(o); });
+        s.value = x[n]; if (s.selectedIndex < 0) s.selectedIndex = 0; d.append(l, s); return;
+      }
+      f[n] = feld(d, name, typ === 'zahl' ? 'text' : typ, x[n]); if (typ === 'zahl') f[n].inputMode = 'numeric';
+    });
+  }
+  function werte(f, ziel) { Object.keys(f).forEach((k) => { ziel[k] = f[k].type === 'checkbox' ? (f[k].checked ? 'ja' : 'nein') : f[k].value; }); return ziel; }
 
   /* ---------- Gerätespeicher ---------- */
   function gemerkt(platz) { try { return localStorage.getItem(platz) || ''; } catch (e) { return ''; } }
@@ -178,5 +192,5 @@ window.App = (function () {
     });
   });
 
-  return { $, el, knopf, feld, melde, arbeite, zeigeFehler, termine, interessen, angebote, einstellungen };
+  return { $, el, knopf, feld, felder, werte, melde, arbeite, zeigeFehler, termine, interessen, angebote, einstellungen };
 })();

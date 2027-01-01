@@ -170,7 +170,7 @@
   /**
    * „Zu erledigen“: alles mit einer Frist in einer Liste, nach Datum. Neues kommt als weitere Zeile in „punkte“ dazu.
    * Vorverkäufe von sieben Tagen vorher bis sieben Tage danach, Guthaben mit eigener Vorwarnung, sonst 30 Tage,
-   * Projekte 30 Tage vor dem äußeren Termin, Wunschpreise am ersten Tag.
+   * Projekte und Verfahren 30 Tage vor dem Termin, ein zu änderndes Passwort sofort, Wunschpreise am ersten Tag.
    */
   let listeNr = 0;
   function ladeErledigen() {
@@ -183,6 +183,10 @@
       (e.vorverkauf || []).filter((v) => v.ab && v.ab >= inTagen(-7) && v.ab <= inTagen(7)).forEach((v) => dazu(v.ab, v.was, v.link, [App.vorverkaufText(v.ab), v.ort, v.notiz]));
       e.guthaben.filter((g) => g.fertig !== 'ja' && g.ablauf >= heute && g.ablauf <= inTagen(+g.vorwarnung || 30)).forEach((g) => dazu(g.ablauf, g.was, g.link, ['läuft ab am ' + deutsch(g.ablauf), g.wert]));
       (e.projekte || []).filter((x) => x.fertig !== 'ja' && x.stand !== 'ruht' && x.termin && x.termin <= inTagen(30)).forEach((x) => dazu(x.termin, x.was, x.link, [(x.termin < heute ? 'Termin war am ' : 'Termin ') + deutsch(x.termin), x.schritt]));
+      (e.datenlecks || []).filter((x) => x.fertig !== 'ja').forEach((x) => {
+        if (x.passwort === 'ja') dazu(heute, 'Passwort ändern: ' + x.was, x.link, [x.notiz]);
+        if (x.termin && x.beteiligt !== 'nein' && x.termin >= heute && x.termin <= inTagen(30)) dazu(x.termin, x.was, x.link, ['Termin ' + deutsch(x.termin), x.stand]);
+      });
       const male = () => { ziel.textContent = ''; if (punkte.length) gruppe(ziel, 'Zu erledigen', punkte.sort((a, b) => (a.am < b.am ? -1 : a.am > b.am ? 1 : 0)), (m) => m.unter, 2, HOECHSTENS); };
       male();
       // Erst danach, beide brauchen dasselbe Blatt. Ohne darauf zu warten, denn die Preise dauern

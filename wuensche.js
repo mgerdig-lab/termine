@@ -90,21 +90,13 @@
 
   function formular(wohin, x) {
     const d = el('div', '', 'bearbeiten'), liste = art, f = {}, hilfe = jetzt().hilfe;
-    jetzt().felder.forEach(([n, name, typ, wahl]) => {
-      if (typ === 'haken') { const l = el('label', '', 'wahl'), i = f[n] = el('input'); i.type = 'checkbox'; i.checked = x[n] === 'ja'; l.append(i, el('span', name)); d.appendChild(l); return; }
-      if (typ === 'wahl') {
-        const l = el('label', name), s = f[n] = el('select'); s.id = 'wahl-' + n; l.htmlFor = s.id;
-        wahl.forEach(([w, text]) => { const o = el('option', text); o.value = w; s.appendChild(o); });
-        s.value = x[n]; if (s.selectedIndex < 0) s.selectedIndex = 0; d.append(l, s); return;
-      }
-      f[n] = feld(d, name, typ === 'zahl' ? 'text' : typ, x[n]); if (typ === 'zahl') f[n].inputMode = 'numeric';
-    });
+    App.felder(d, jetzt().felder, x, f);
     if (hilfe) d.appendChild(el('p', typeof hilfe === 'string' ? hilfe : hilfe(x), 'klein'));
     const unten = el('div', '', 'stapel'); d.appendChild(unten);
     knopf(unten, x.id ? 'Speichern' : 'Hinzufügen', 'blau', () => {
       if (!f.was.value.trim()) { melde(ORT, 'Der Name fehlt.', true); f.was.focus(); return; }
       const neu = ohneNr(x);
-      Object.keys(f).forEach((k) => { neu[k] = f[k].type === 'checkbox' ? (f[k].checked ? 'ja' : 'nein') : f[k].value; });
+      App.werte(f, neu);
       arbeite(ORT, 'Wird gespeichert …', async () => {
         const da = await interessen.rufe('merken', liste, neu);
         if (x.id) Object.assign(x, da); else listen[liste].push(da);

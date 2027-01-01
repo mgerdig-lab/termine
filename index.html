@@ -84,6 +84,7 @@
       <li><button id="zu-nachrichten" class="zeile name" type="button">Nachrichten<small>alles Neue, nach Themen</small></button></li>
       <li><button id="zu-themen" class="zeile name" type="button">Themen<small>worüber du Nachrichten bekommst</small></button></li>
       <li><button id="zu-angebote" class="zeile name" type="button">Wohnungen<small>Angebote aus deinen Suchaufträgen</small></button></li>
+      <li><button id="zu-datenlecks" class="zeile name" type="button">Datenlecks<small>was zu tun ist, Verfahren und Vorfälle</small></button></li>
       <li><button id="zahnrad" class="zeile name" type="button" aria-expanded="false" aria-controls="verbindung">Verbindung<small>zu deinen Google-Skripten</small></button></li>
     </ul>
   </section>
@@ -134,6 +135,13 @@
     <div id="angebot-weg"></div>
   </section>
 
+  <section id="sicht-datenlecks" hidden>
+    <button id="datenlecks-zurueck" class="mehr" type="button">Zurück zu Mehr</button>
+    <div id="meldung-datenlecks" class="meldung oben" role="status"></div>
+    <div id="datenlecks-hilfe"></div>
+    <div id="datenlecks-liste"></div>
+  </section>
+
   <section id="sicht-interessen" hidden>
     <button id="interessen-zurueck" class="mehr" type="button"></button>
     <div id="arten" class="arten" role="group" aria-label="Art"></div>
@@ -158,6 +166,7 @@
 <script src="wuensche.js"></script>
 <script src="interessen.js"></script>
 <script src="angebote.js"></script>
+<script src="datenlecks.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
