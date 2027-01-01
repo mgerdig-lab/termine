@@ -11,7 +11,7 @@ h2 { font: 600 1.1rem/1.3 var(--schrift-tafel); margin: 1.5rem 0 .25rem; }
 p { margin: 0 0 .5rem; }
 label { display: block; color: var(--leise); font-size: .85rem; margin: .75rem 0 .2rem; }
 
-textarea, input {
+textarea, input, select {
   width: 100%; min-width: 0; font: inherit; color: inherit; background: var(--flaeche);
   border: 1px solid var(--linie); border-radius: var(--rundung); padding: .6rem .7rem; min-height: 3rem;
 }
@@ -29,8 +29,6 @@ button:disabled { opacity: .5; cursor: default; }
 .blau { background: var(--tafel); color: var(--tafel-tinte); border-color: var(--tafel); }
 .gelb { background: var(--signal); color: var(--signal-tinte); border-color: var(--signal); }
 .weg { color: var(--gefahr); border-color: var(--gefahr); }
-#zahnrad { width: 3rem; border: 0; padding: .7rem; margin: -.4rem -.7rem -.4rem 0; color: var(--leise); }
-#zahnrad svg { display: block; width: 100%; }
 
 .paar { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .6rem; }
 .paar label { margin-top: 0; }
@@ -65,13 +63,13 @@ details[open] + .stapel { margin-top: 1rem; }
 .bruecke { position: absolute; left: 0; top: 0; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none; }
 
 /* Leiste unten, mit dem Daumen erreichbar */
-#leiste { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--flaeche); border-top: 1px solid var(--linie); padding-bottom: env(safe-area-inset-bottom); }
-#leiste button { border: 0; border-top: 3px solid transparent; border-radius: 0; min-height: 3.6rem; padding: .3rem 0; font-size: .8rem; color: var(--leise); }
+#leiste { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr); background: var(--flaeche); border-top: 1px solid var(--linie); padding-bottom: env(safe-area-inset-bottom); }
+#leiste button { border: 0; border-top: 3px solid transparent; border-radius: 0; min-height: 3.6rem; padding: .3rem 0; font: 600 .78rem/1.3 var(--schrift-tafel); color: var(--leise); }
 #leiste svg { display: block; width: 1.35rem; margin: 0 auto .1rem; }
 #leiste [aria-current] { color: var(--l0); border-top-color: var(--l0); }
 
 /* Interessen */
-.arten { display: grid; grid-template-columns: repeat(4, 1fr); }
+.arten { display: grid; grid-template-columns: repeat(3, 1fr); }
 .arten.zwei { grid-template-columns: 1fr 1fr; }
 .arten button { border-radius: 0; border-color: var(--linie); border-left-width: 0; padding: .35rem 0; font-size: .85rem; background: var(--flaeche); }
 .arten button:first-child { border-left-width: 1px; border-radius: var(--rundung) 0 0 var(--rundung); }
@@ -117,7 +115,6 @@ input[type=radio] { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; ac
 #sicht-heute .meldung:not(:empty) { margin: .8rem 0; }
 .tafel ul + h2 { border-top: 1px solid var(--tafel-leise); margin-top: .3rem; font-size: 1.1rem; }
 .tafel p { padding: 0 .8rem .3rem; color: var(--tafel-leise); }
-#heute-konzerte > .klein { margin-top: 1rem; }
 .meldungen { list-style: none; margin: 0; padding: 0; }
 .meldungen li { padding: .55rem 0 .65rem; overflow-wrap: anywhere; }
 #konzertliste .meldungen li { border-bottom: 1px solid var(--linie); }
@@ -201,6 +198,27 @@ input[type=radio] { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; ac
 #vorverkauf h2 { margin-top: .4rem; }
 #vorverkauf .zeile { display: block; }
 #meldung-konzertliste:empty { min-height: 0; padding: 0; }
-#vorverkauf .mehr, #konzertliste li .mehr { color: var(--l4); }
+#zu-interessen, #vorverkauf .mehr, #konzertliste li .mehr { color: var(--l4); }
 #konzertliste li .mehr { min-height: 2.4rem; padding-block: .2rem; font-size: .9rem; }
 .meldungen small.vvk { color: var(--l4); font-weight: 600; }
+
+/* Mehr */
+.menue .zeile { display: block; width: 100%; min-height: 3.6rem; }
+.zeile.warnzeile { display: block; margin-top: 1.5rem; color: var(--warnung); font: 600 1.1rem/1.3 var(--schrift-tafel); }
+.zeile.warnzeile small { display: block; font: 400 .85rem/1.35 var(--schrift); color: var(--leise); }
+#bahn-weg { margin-top: 1rem; }
+
+/* Listen */
+.auswahl { display: flex; flex-wrap: wrap; gap: .4rem; }
+.auswahl button { width: auto; flex: 1 1 auto; min-height: 2.75rem; padding: .3rem .7rem; font-size: .9rem; border-color: var(--linie); background: var(--flaeche); }
+.auswahl button small { margin-left: .4rem; font-weight: 400; }
+.auswahl [aria-pressed=true] { background: var(--tafel); color: var(--tafel-tinte); border-color: var(--tafel); }
+#wunsch-suche { margin-top: .6rem; }
+.name strong { display: block; font-weight: 600; }
+#sicht-wuensche .ziel { margin-right: .6rem; }
+
+/* Wohnungen */
+.zeile.block { display: block; width: 100%; }
+.zeile.block small.warn { color: var(--warnung); }
+.zeile.block small.preis { color: var(--l3); font-weight: 600; }
+#angebot-liste a.knopf { display: block; }

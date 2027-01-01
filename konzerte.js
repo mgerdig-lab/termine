@@ -1,4 +1,4 @@
-/* Ansicht „Konzerte“: alle kommenden Konzerte aus der eigenen Tabelle und die eigenen Vorverkaufstage, erreichbar über „Heute“ */
+/* Ansicht „Konzerte“: alle kommenden Konzerte aus der eigenen Tabelle und die eigenen Vorverkaufstage, eigener Reiter */
 (function () {
   'use strict';
   const { $, el, knopf, feld, melde, arbeite, interessen } = App;
@@ -14,7 +14,6 @@
   document.addEventListener('konzerte-zeigen', () => { if (!daten) laden(); });
   document.addEventListener('verbunden', () => { daten = null; if (interessen.adresse() && !$('sicht-konzerte').hidden) laden(); });
   document.addEventListener('interessen-geaendert', () => { daten = null; });
-  $('konzerte-zurueck').addEventListener('click', () => document.dispatchEvent(new CustomEvent('ansicht', { detail: 'heute' })));
   $('konzert-suche').addEventListener('input', () => { zahl = JE; if (daten) male(); });
 
   const einfach = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

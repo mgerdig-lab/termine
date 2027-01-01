@@ -130,12 +130,14 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   /* Ansichten, gewählt unten in der Leiste. Eine neue braucht: Knopf, Abschnitt „sicht-…“, Titel hier */
-  const TITEL = { heute: 'Heute', bahn: 'Deine Bahn', konzerte: 'Konzerte', termine: 'Termine', reisen: 'Reisen und Feste', wuensche: 'Wünsche', interessen: 'Interessen' };
+  const TITEL = { heute: 'Heute', termine: 'Termine', reisen: 'Reisen und Feste', konzerte: 'Konzerte', interessen: 'Künstler, Filme, Musik', bahn: 'Deine Bahn', wuensche: 'Listen', mehr: 'Mehr', nachrichten: 'Nachrichten', themen: 'Themen', angebote: 'Wohnungen' };
+  const UNTER = { reisen: 'termine', interessen: 'konzerte', nachrichten: 'mehr', themen: 'mehr', angebote: 'mehr' }; // Unteransicht: ihr Reiter
+  const ABSCHNITT = { themen: 'interessen' }; // teilt sich den Abschnitt mit einer anderen
   const leiste = [...document.querySelectorAll('#leiste button')];
   function zeige(sicht) {
-    const eintrag = { konzerte: 'heute', bahn: 'heute', reisen: 'termine' }[sicht] || sicht; // Unteransichten
+    const eintrag = UNTER[sicht] || sicht, abschnitt = ABSCHNITT[sicht] || sicht;
     leiste.forEach((b) => { if (b.dataset.sicht === eintrag) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    Object.keys(TITEL).forEach((s) => { $('sicht-' + s).hidden = s !== sicht; });
+    document.querySelectorAll('main > [id^=sicht-]').forEach((d) => { d.hidden = d.id !== 'sicht-' + abschnitt; });
     $('titel').textContent = TITEL[sicht];
     history.replaceState(null, '', location.pathname + (sicht === 'heute' ? '' : '#' + sicht));
     document.dispatchEvent(new CustomEvent(sicht + '-zeigen'));
@@ -143,6 +145,7 @@
   function wechsle(sicht) { App.einstellungen(false); zeige(sicht); window.scrollTo(0, 0); }
   leiste.forEach((b) => b.addEventListener('click', () => wechsle(b.dataset.sicht)));
   document.addEventListener('ansicht', (e) => wechsle(e.detail));
+  [['zu-interessen', 'interessen'], ['zu-nachrichten', 'nachrichten'], ['zu-themen', 'themen'], ['nachrichten-zurueck', 'mehr'], ['zu-angebote', 'angebote'], ['angebote-zurueck', 'mehr']].forEach(([id, sicht]) => $(id).addEventListener('click', () => wechsle(sicht)));
 
   /** Das Addon hängt den Text hinter #text=, so geht er nicht an GitHub. */
   const ausHash = () => { if (!location.hash.startsWith('#text=')) return ''; try { return decodeURIComponent(location.hash.slice(6)); } catch (f) { return ''; } };
@@ -174,7 +177,7 @@
   }
   window.addEventListener('load', () => {
     zeige(start);
-    if (['interessen', 'wuensche', 'konzerte', 'bahn', 'reisen'].includes(start)) return;
+    if (!['heute', 'termine'].includes(start)) return;
     if (link && !vomAddon && App.interessen.adresse()) { fragen(); return; }
     if (!termine.adresse() && (start === 'termine' || !App.interessen.adresse())) { App.einstellungen(true); App.melde({ meldung: 'meldung-verbindung' }, 'Noch nicht verbunden.'); }
     else if (geteilt) erkennen();

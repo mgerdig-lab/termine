@@ -1,8 +1,8 @@
 /*
- * Gemeinsame Teile von „Kursbuch“, Fassung 7 (29.12.2026)
+ * Gemeinsame Teile von „Kursbuch“, Fassung 10 (01.01.2027)
  *
  * Diese Dateien sind öffentlich lesbar und enthalten deshalb nichts Persönliches.
- * Alles Persönliche liegt im eigenen Google-Konto. Zwei eigene Google-Skripte
+ * Alles Persönliche liegt im eigenen Google-Konto. Die eigenen Google-Skripte
  * werden unsichtbar eingebunden und antworten nur, wenn du dort angemeldet bist.
  */
 window.App = (function () {
@@ -102,6 +102,8 @@ window.App = (function () {
 
   const termine = bruecke('termin-app-skript', 'Termin-Eingang', 'adresse');
   const interessen = bruecke('termin-app-interessen', 'Konzert-Alert', 'adresse-interessen');
+  const angebote = bruecke('termin-app-angebote', 'Mail-Vorschläge', 'adresse-angebote');
+  const ALLE = [termine, interessen, angebote];
 
   /* ---------- Meldungen und Fehler ---------- */
   /** ort: { meldung, ausgabe } mit den Kennungen der beiden Elemente einer Ansicht */
@@ -123,7 +125,7 @@ window.App = (function () {
       d.appendChild(el('p', 'Text fehlt: Es läuft noch die alte Fassung des Skripts. Unter „Bereitstellungen verwalten“ eine neue Version bereitstellen.', 'klein'));
       d.appendChild(el('p', 'Text steht da: Google verweigert die Einbindung, meist wegen mehrerer angemeldeter Konten.', 'klein'));
     } else {
-      d.appendChild(el('p', 'Öffne das Skript direkt. Dort muss „Konzert-Alert“ und „ist bereitgestellt“ stehen. Sonst fehlt noch die Bereitstellung als Web-App.', 'klein'));
+      d.appendChild(el('p', 'Öffne das Skript direkt. Dort muss „' + name + '“ und „ist bereitgestellt“ stehen. Sonst fehlt noch die Bereitstellung als Web-App.', 'klein'));
       d.appendChild(el('p', 'Steht es da, verweigert Google die Einbindung, meist wegen mehrerer angemeldeter Konten.', 'klein'));
     }
     const a = el('a', 'Direkt bei Google öffnen', 'knopf');
@@ -153,12 +155,12 @@ window.App = (function () {
   function einstellungen(auf, feldId) {
     $('verbindung').hidden = !auf; $('zahnrad').setAttribute('aria-expanded', String(auf));
     if (!auf) return;
-    [termine, interessen].forEach((b) => { $(b.feldId).value = b.adresse(); });
+    ALLE.forEach((b) => { $(b.feldId).value = b.adresse(); });
     if (feldId) $(feldId).focus();
   }
   $('zahnrad').addEventListener('click', () => { melde(HIER, ''); einstellungen($('verbindung').hidden); });
   $('verbinden').addEventListener('click', () => {
-    const neu = [termine, interessen].map((b) => ({ b, eingabe: $(b.feldId).value.trim(), adresse: adresseLesen($(b.feldId).value) }));
+    const neu = ALLE.map((b) => ({ b, eingabe: $(b.feldId).value.trim(), adresse: adresseLesen($(b.feldId).value) }));
     $('verbindung-hilfe').textContent = '';
     const falsch = neu.find((x) => x.eingabe && !x.adresse);
     if (falsch) { melde(HIER, 'Bei „' + falsch.b.name + '“ steht nicht die Adresse des Skripts. Sie endet auf /exec.', true); $(falsch.b.feldId).focus(); return; }
@@ -171,10 +173,10 @@ window.App = (function () {
         const antwort = String(await x.b.rufe('hallo'));
         if (antwort.indexOf(x.b.name) !== 0) throw new Error('Bei „' + x.b.name + '“ steht die Adresse des anderen Skripts.');
       }));
-      melde(HIER, 'Verbunden: ' + da.map((x) => x.b.name).join(' und ') + '.');
+      melde(HIER, 'Verbunden: ' + da.map((x) => x.b.name).join(', ').replace(/, ([^,]*)$/, ' und $1') + '.');
       setTimeout(() => document.dispatchEvent(new CustomEvent('verbunden')));
     });
   });
 
-  return { $, el, knopf, feld, melde, arbeite, zeigeFehler, termine, interessen, einstellungen };
+  return { $, el, knopf, feld, melde, arbeite, zeigeFehler, termine, interessen, angebote, einstellungen };
 })();

@@ -1,4 +1,4 @@
-/* Ansicht „Interessen“: eine Liste für Konzert-Alert, Daily und Newsletter */
+/* Eine Liste, zwei Ansichten: Künstler, Filme und Musik unter „Konzerte“, Themen für Nachrichten unter „Mehr“ */
 (function () {
   'use strict';
   const { $, el, knopf, feld, melde, arbeite, zeigeFehler, interessen } = App;
@@ -12,7 +12,11 @@
   const STUFEN = [['melden', 'melden'], ['nur Tabelle', 'nur Tabelle'], ['nie', 'nie']];
   let liste = null, art = 'Künstler', offen = '';
 
-  document.addEventListener('interessen-zeigen', () => { if (!liste) laden(); });
+  const themen = () => art === 'Thema';
+  function oeffne(neu) { if (themen() !== (neu === 'Thema')) { art = neu; offen = ''; melde(ORT, ''); } $('interessen-zurueck').textContent = themen() ? 'Zurück zu Mehr' : 'Zurück zu Konzerte'; if (liste) male(); else laden(); }
+  document.addEventListener('interessen-zeigen', () => oeffne('Künstler'));
+  document.addEventListener('themen-zeigen', () => oeffne('Thema'));
+  $('interessen-zurueck').addEventListener('click', () => document.dispatchEvent(new CustomEvent('ansicht', { detail: themen() ? 'mehr' : 'konzerte' })));
   document.addEventListener('verbunden', () => { if (interessen.adresse() && !$('sicht-interessen').hidden) laden(); });
 
   function laden() {
@@ -29,8 +33,8 @@
   }
 
   function male() {
-    const kopf = $('arten'); kopf.textContent = '';
-    ARTEN.forEach((a) => {
+    const kopf = $('arten'); kopf.textContent = ''; kopf.hidden = themen();
+    ARTEN.filter((a) => a.art !== 'Thema').forEach((a) => {
       const b = knopf(kopf, a.mehrzahl, '', () => { art = a.art; offen = ''; melde(ORT, ''); male(); });
       b.setAttribute('aria-pressed', String(a.art === art));
       b.appendChild(el('small', String(liste.filter((x) => x.art === a.art).length)));
@@ -83,7 +87,7 @@
     if (!x.id) begriffe.placeholder = 'leer heißt: der Name';
     const haken = {};
     const satz = el('fieldset'); satz.appendChild(el('legend', film ? 'Außerdem' : 'Wofür'));
-    [['konzerte', 'Konzerte'], ['nachrichten', 'Nachrichten in „Heute“'], ['preise', 'Preise (noch ohne Wirkung)']].forEach(([k, text]) => {
+    [['konzerte', 'Konzerte'], ['nachrichten', 'Nachrichten'], ['preise', 'Preise (noch ohne Wirkung)']].forEach(([k, text]) => {
       if (film && k === 'konzerte') return;
       const l = el('label', '', 'wahl'), i = el('input'); i.type = 'checkbox'; i.checked = x[k] === 'ja'; l.append(i, el('span', text)); satz.appendChild(l); haken[k] = i;
     });

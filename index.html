@@ -17,9 +17,6 @@
 <main>
   <header>
     <h1 id="titel">Heute</h1>
-    <button id="zahnrad" type="button" aria-label="Verbindung einstellen" aria-expanded="false" aria-controls="verbindung">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
-    </button>
   </header>
 
   <section id="verbindung" hidden>
@@ -27,8 +24,10 @@
     <p>Die Adressen beginnen mit script.google.com und enden auf /exec. Sie bleiben nur auf diesem Gerät.</p>
     <label for="adresse">Termine, Skript „Termin-Eingang“</label>
     <input id="adresse" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label for="adresse-interessen">Interessen, Wünsche und Nachrichten, Skript „Konzert-Alert“</label>
+    <label for="adresse-interessen">Konzerte, Listen und Nachrichten, Skript „Konzert-Alert“</label>
     <input id="adresse-interessen" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="adresse-angebote">Wohnungen, Skript „Mail-Vorschläge“, freiwillig</label>
+    <input id="adresse-angebote" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="stapel"><button id="verbinden" class="blau" type="button">Verbinden</button></div>
     <div id="meldung-verbindung" class="meldung" role="status"></div>
     <div id="verbindung-hilfe"></div>
@@ -37,27 +36,12 @@
 
   <section id="sicht-heute">
     <section>
-      <div id="heute-live"></div>
-      <div id="meldung-live" class="meldung" role="status"></div>
-    </section>
-    <section>
-      <div id="meldung-weg" class="meldung" role="status"></div>
-      <div id="heute-weg"></div>
-    </section>
-    <section>
       <div id="meldung-heute" class="meldung" role="status"></div>
       <div id="heute-termine"></div>
     </section>
     <section>
-      <div id="heute-vorverkauf"></div>
-    </section>
-    <section>
-      <div id="meldung-preise" class="meldung" role="status"></div>
-      <div id="heute-preise"></div>
-    </section>
-    <section>
-      <div id="meldung-ablauf" class="meldung" role="status"></div>
-      <div id="heute-ablauf"></div>
+      <div id="meldung-erledigen" class="meldung" role="status"></div>
+      <div id="heute-erledigen"></div>
     </section>
     <section>
       <div id="meldung-konzerte" class="meldung" role="status"></div>
@@ -67,23 +51,47 @@
       <div id="meldung-nachrichten" class="meldung" role="status"></div>
       <div id="heute-nachrichten"></div>
     </section>
+    <section>
+      <div id="meldung-weg" class="meldung" role="status"></div>
+      <div id="heute-weg"></div>
+    </section>
     <div class="stapel"><button id="neu-laden" type="button">Neu laden</button></div>
   </section>
 
   <section id="sicht-bahn" hidden>
-    <div id="bahn-live"></div>
-    <div id="meldung-bahn" class="meldung" role="status"></div>
-    <div class="stapel"><button id="bahn-zurueck" type="button">Ganze Übersicht</button></div>
+    <section>
+      <div id="bahn-live"></div>
+      <div id="meldung-bahn" class="meldung" role="status"></div>
+    </section>
+    <section>
+      <div id="meldung-bahnweg" class="meldung" role="status"></div>
+      <div id="bahn-weg"></div>
+    </section>
   </section>
 
   <section id="sicht-konzerte" hidden>
-    <button id="konzerte-zurueck" class="mehr" type="button">Zurück zu Heute</button>
+    <button id="zu-interessen" class="mehr" type="button">Künstler, Filme und Musik festlegen</button>
     <div id="meldung-konzertliste" class="meldung oben" role="status"></div>
     <div id="vorverkauf"></div>
     <div id="konzert-arten" class="arten zwei" role="group" aria-label="Auswahl"></div>
     <label for="konzert-suche">Suchen: Titel, Künstler, Ort oder Monat</label>
     <input id="konzert-suche" type="search" autocomplete="off">
     <div id="konzertliste"></div>
+  </section>
+
+  <section id="sicht-mehr" hidden>
+    <ul class="liste menue">
+      <li><button id="zu-nachrichten" class="zeile name" type="button">Nachrichten<small>alles Neue, nach Themen</small></button></li>
+      <li><button id="zu-themen" class="zeile name" type="button">Themen<small>worüber du Nachrichten bekommst</small></button></li>
+      <li><button id="zu-angebote" class="zeile name" type="button">Wohnungen<small>Angebote aus deinen Suchaufträgen</small></button></li>
+      <li><button id="zahnrad" class="zeile name" type="button" aria-expanded="false" aria-controls="verbindung">Verbindung<small>zu deinen Google-Skripten</small></button></li>
+    </ul>
+  </section>
+
+  <section id="sicht-nachrichten" hidden>
+    <button id="nachrichten-zurueck" class="mehr" type="button">Zurück zu Mehr</button>
+    <div id="meldung-alle" class="meldung" role="status"></div>
+    <div id="nachrichten-liste"></div>
   </section>
 
   <section id="sicht-termine" hidden>
@@ -108,15 +116,26 @@
   </section>
 
   <section id="sicht-wuensche" hidden>
-    <div id="wunsch-arten" class="arten zwei" role="group" aria-label="Liste"></div>
+    <div id="wunsch-arten" class="auswahl" role="group" aria-label="Liste"></div>
     <div id="meldung-wuensche" class="meldung oben" role="status"></div>
     <div id="wuensche-hilfe"></div>
     <div id="wunsch-neu"></div>
+    <input id="wunsch-suche" type="search" autocomplete="off" aria-label="Im Merkzettel suchen" placeholder="Suchen" hidden>
     <ul id="wunsch-liste" class="liste"></ul>
     <div id="wunsch-fertige"></div>
   </section>
 
+  <section id="sicht-angebote" hidden>
+    <button id="angebote-zurueck" class="mehr" type="button">Zurück zu Mehr</button>
+    <div id="angebot-arten" class="arten" role="group" aria-label="Reihenfolge"></div>
+    <div id="meldung-angebote" class="meldung oben" role="status"></div>
+    <div id="angebote-hilfe"></div>
+    <ul id="angebot-liste" class="liste"></ul>
+    <div id="angebot-weg"></div>
+  </section>
+
   <section id="sicht-interessen" hidden>
+    <button id="interessen-zurueck" class="mehr" type="button"></button>
     <div id="arten" class="arten" role="group" aria-label="Art"></div>
     <div id="meldung-interessen" class="meldung oben" role="status"></div>
     <div id="interessen-hilfe"></div>
@@ -127,8 +146,10 @@
 <nav id="leiste" aria-label="Ansicht">
   <button type="button" data-sicht="heute" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v18"/><circle cx="6" cy="6" r="2.4" fill="var(--flaeche)"/><circle cx="6" cy="17" r="2.4" fill="var(--flaeche)"/><path d="M12 6h8M12 17h6"/></svg>Heute</button>
   <button type="button" data-sicht="termine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 12.5v5M9.5 15h5"/></svg>Termine</button>
-  <button type="button" data-sicht="wuensche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/></svg>Wünsche</button>
-  <button type="button" data-sicht="interessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Interessen</button>
+  <button type="button" data-sicht="konzerte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Konzerte</button>
+  <button type="button" data-sicht="bahn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 11h13M8 21l2-4M16 21l-2-4M9 14h.01M15 14h.01"/></svg>Bahn</button>
+  <button type="button" data-sicht="wuensche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Listen</button>
+  <button type="button" data-sicht="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Mehr</button>
 </nav>
 <script src="verbindung.js"></script>
 <script src="heute.js"></script>
@@ -136,6 +157,7 @@
 <script src="konzerte.js"></script>
 <script src="wuensche.js"></script>
 <script src="interessen.js"></script>
+<script src="angebote.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
