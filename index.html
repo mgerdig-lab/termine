@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com https://accounts.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; frame-src https://script.google.com https://*.googleusercontent.com https://accounts.google.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="">
@@ -85,6 +85,7 @@
       <li><button id="zu-themen" class="zeile name" type="button">Themen<small>worüber du Nachrichten bekommst</small></button></li>
       <li><button id="zu-angebote" class="zeile name" type="button">Wohnungen<small>Angebote aus deinen Suchaufträgen</small></button></li>
       <li><button id="zu-datenlecks" class="zeile name" type="button">Datenlecks<small>was zu tun ist, Verfahren und Vorfälle</small></button></li>
+      <li><button id="zu-fotos" class="zeile name" type="button">Fotos<small>ein Fotopaket vom PC unterwegs sortieren</small></button></li>
       <li><button id="zahnrad" class="zeile name" type="button" aria-expanded="false" aria-controls="verbindung">Verbindung<small>zu deinen Google-Skripten</small></button></li>
     </ul>
   </section>
@@ -142,6 +143,30 @@
     <div id="datenlecks-liste"></div>
   </section>
 
+  <section id="sicht-fotos" hidden>
+    <button id="fotos-zurueck" class="mehr" type="button">Zurück zu Mehr</button>
+    <div id="meldung-fotos" class="meldung oben" role="status"></div>
+    <div id="foto-start">
+      <p>Am PC in Foto-Sortieren „j“ wählen und „Fürs Handy mitnehmen“ anklicken. Dann hier das Paket öffnen, es liegt in OneDrive unter Bilder, Handy-Sortieren.</p>
+      <input id="foto-datei" type="file" multiple hidden>
+      <div class="stapel"><button id="foto-oeffnen" class="blau" type="button">Fotopaket öffnen</button></div>
+      <ul id="foto-pakete" class="liste menue"></ul>
+      <p class="klein">Die verkleinerten Bilder bleiben auf diesem Gerät. Verschoben wird erst am PC.</p>
+    </div>
+    <div id="foto-paket"></div>
+    <div id="foto-leiste" hidden>
+      <div class="foto-titel"><b id="foto-anzahl"></b><button id="foto-keine" type="button" class="foto-alle">Aufheben</button></div>
+      <select id="foto-ziel" aria-label="Wohin mit der Auswahl"></select>
+      <div id="foto-neu" class="paar" hidden><select id="foto-art" aria-label="Art"></select><input id="foto-name" type="text" autocomplete="off" aria-label="Name" placeholder="Name, z. B. Kim"></div>
+      <div class="paar"><button id="foto-weg" type="button">Kommt weg</button><button id="foto-zuordnen" class="blau" type="button">Zuordnen</button></div>
+    </div>
+    <dialog id="foto-schau" aria-label="Foto groß">
+      <div id="foto-strip"></div>
+      <p id="foto-info" role="status"></p>
+      <div class="foto-drei"><button id="foto-g-weg" type="button">Kommt weg</button><button id="foto-g-wahl" type="button">Auswählen</button><button id="foto-g-zu" type="button">Schließen</button></div>
+    </dialog>
+  </section>
+
   <section id="sicht-interessen" hidden>
     <button id="interessen-zurueck" class="mehr" type="button"></button>
     <div id="arten" class="arten" role="group" aria-label="Art"></div>
@@ -167,6 +192,7 @@
 <script src="interessen.js"></script>
 <script src="angebote.js"></script>
 <script src="datenlecks.js"></script>
+<script src="fotos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

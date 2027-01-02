@@ -227,3 +227,38 @@ input[type=radio] { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; ac
 #sicht-datenlecks h2 { margin-top: 1.2rem; }
 #sicht-datenlecks .ziel { margin-left: 0; }
 #datenlecks-liste > button:not(.mehr) { margin-top: 1rem; }
+
+/* Fotos */
+.foto-titel { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.foto-titel h3 { font: 600 1.1rem/1.3 var(--schrift-tafel); margin: 0; }
+.foto-alle { width: auto; min-height: 2.5rem; padding: .25rem .8rem; font-size: .9rem; border-color: var(--linie); }
+.foto-block { margin-top: 1.5rem; scroll-margin-top: 3rem; }
+.foto-block.viele { border-left: 4px solid var(--l0); padding-left: .7rem; }
+.foto-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .4rem; margin-top: .4rem; }
+.foto-gruppe { grid-column: 1 / -1; background: var(--reiter); border-radius: var(--rundung); padding: .4rem; }
+.foto { position: relative; aspect-ratio: 1; background: var(--flaeche); border-radius: var(--rundung); overflow: hidden; }
+.foto img, .foto-ersatz { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-ersatz { display: flex; align-items: center; justify-content: center; color: var(--leise); font-weight: 400; }
+.foto button { position: absolute; border: 0; padding: 0; }
+.foto .foto-wahl { inset: 0; height: 100%; border-radius: var(--rundung); }
+.foto .foto-raus, .foto .foto-gross { top: 0; width: 2.7rem; min-height: 2.7rem; color: #fff; background: rgb(0 0 0 / .6); font-size: 1.1rem; }
+.foto .foto-raus { left: 0; border-radius: 0 0 var(--rundung) 0; }
+.foto .foto-gross { right: 0; border-radius: 0 0 0 var(--rundung); }
+.foto-zeit, .foto-ort { position: absolute; left: 0; bottom: 0; max-width: 100%; padding: .1rem .4rem; background: rgb(0 0 0 / .68); color: #fff; font: 400 .8rem/1.35 var(--schrift); }
+.foto-ort { bottom: 1.3rem; background: var(--tafel); color: var(--tafel-tinte); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foto.weg-damit img, .foto.weg-damit .foto-ersatz, #foto-strip .weg-damit img { opacity: .3; }
+.foto.weg-damit .foto-raus, .foto.weg-damit .foto-ort { background: #ab231c; color: #fff; }
+.foto.gewaehlt .foto-wahl::after { content: "✓"; position: absolute; inset: 0; border: 5px solid var(--signal); border-radius: var(--rundung); display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 .4rem; font-size: 1.6rem; color: var(--signal); text-shadow: 0 0 4px #000, 0 0 4px #000; }
+#foto-paket { padding-bottom: 1rem; }
+#foto-leiste { position: fixed; z-index: 2; left: 0; right: 0; bottom: calc(3.6rem + env(safe-area-inset-bottom)); max-width: 34rem; margin: 0 auto; background: var(--flaeche); border: 1px solid var(--linie); border-bottom: 0; border-radius: var(--rundung) var(--rundung) 0 0; padding: .5rem .8rem .7rem; display: grid; gap: .5rem; }
+#foto-leiste .paar { margin: 0; }
+#sicht-fotos:has(#foto-leiste:not([hidden])) #foto-paket { padding-bottom: 15rem; }
+#foto-schau { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0 0 env(safe-area-inset-bottom); background: #000; color: #fff; }
+#foto-schau[open] { display: grid; grid-template-rows: 1fr auto auto; }
+#foto-strip { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; min-height: 0; }
+#foto-strip figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; min-height: 0; }
+#foto-strip img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; }
+#foto-info { margin: 0; padding: .5rem .8rem; text-align: center; font-size: .9rem; min-height: 2.3rem; }
+.foto-drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; padding: 0 .6rem .7rem; }
+.foto-drei button { color: #fff; border-color: #8a8f99; padding: .4rem .2rem; font-size: .95rem; }
+#foto-schau :focus-visible { outline-color: #fff; }

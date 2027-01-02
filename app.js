@@ -130,8 +130,8 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   /* Ansichten, gewählt unten in der Leiste. Eine neue braucht: Knopf, Abschnitt „sicht-…“, Titel hier */
-  const TITEL = { heute: 'Heute', termine: 'Termine', reisen: 'Reisen und Feste', konzerte: 'Konzerte', interessen: 'Künstler, Filme, Musik', bahn: 'Deine Bahn', wuensche: 'Listen', mehr: 'Mehr', nachrichten: 'Nachrichten', themen: 'Themen', angebote: 'Wohnungen', datenlecks: 'Datenlecks' };
-  const UNTER = { reisen: 'termine', interessen: 'konzerte', nachrichten: 'mehr', themen: 'mehr', angebote: 'mehr', datenlecks: 'mehr' }; // Unteransicht: ihr Reiter
+  const TITEL = { heute: 'Heute', termine: 'Termine', reisen: 'Reisen und Feste', konzerte: 'Konzerte', interessen: 'Künstler, Filme, Musik', bahn: 'Deine Bahn', wuensche: 'Listen', mehr: 'Mehr', nachrichten: 'Nachrichten', themen: 'Themen', angebote: 'Wohnungen', datenlecks: 'Datenlecks', fotos: 'Fotos' };
+  const UNTER = { reisen: 'termine', interessen: 'konzerte', nachrichten: 'mehr', themen: 'mehr', angebote: 'mehr', datenlecks: 'mehr', fotos: 'mehr' }; // Unteransicht: ihr Reiter
   const ABSCHNITT = { themen: 'interessen' }; // teilt sich den Abschnitt mit einer anderen
   const leiste = [...document.querySelectorAll('#leiste button')];
   function zeige(sicht) {
@@ -145,7 +145,7 @@
   function wechsle(sicht) { App.einstellungen(false); zeige(sicht); window.scrollTo(0, 0); }
   leiste.forEach((b) => b.addEventListener('click', () => wechsle(b.dataset.sicht)));
   document.addEventListener('ansicht', (e) => wechsle(e.detail));
-  [['zu-interessen', 'interessen'], ['zu-nachrichten', 'nachrichten'], ['zu-themen', 'themen'], ['nachrichten-zurueck', 'mehr'], ['zu-angebote', 'angebote'], ['angebote-zurueck', 'mehr'], ['zu-datenlecks', 'datenlecks'], ['datenlecks-zurueck', 'mehr']].forEach(([id, sicht]) => $(id).addEventListener('click', () => wechsle(sicht)));
+  [['zu-interessen', 'interessen'], ['zu-nachrichten', 'nachrichten'], ['zu-themen', 'themen'], ['nachrichten-zurueck', 'mehr'], ['zu-angebote', 'angebote'], ['angebote-zurueck', 'mehr'], ['zu-datenlecks', 'datenlecks'], ['datenlecks-zurueck', 'mehr'], ['zu-fotos', 'fotos'], ['fotos-zurueck', 'mehr']].forEach(([id, sicht]) => $(id).addEventListener('click', () => wechsle(sicht)));
 
   /** Das Addon hängt den Text hinter #text=, so geht er nicht an GitHub. */
   const ausHash = () => { if (!location.hash.startsWith('#text=')) return ''; try { return decodeURIComponent(location.hash.slice(6)); } catch (f) { return ''; } };
